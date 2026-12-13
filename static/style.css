@@ -956,3 +956,42 @@ body[data-menu-theme] .home-screen:after{
     animation-iteration-count:1!important;
   }
 }
+
+
+/* SPLASH LOADING SNAKE: right-to-left curved travel, synchronized to 5s */
+.splash-progress{
+  direction:ltr!important;
+  position:relative!important;
+  width:min(220px,58vw)!important;
+  height:20px!important;
+  overflow:visible!important;
+  background:transparent!important;
+}
+.splash-progress span{
+  position:absolute!important;
+  display:block!important;
+  top:5px!important;
+  left:calc(100% - 46px)!important;
+  width:44px!important;
+  height:11px!important;
+  margin:0!important;
+  animation:splashSnakeRightToLeft 5s linear forwards,
+            splashSnakeWave 650ms ease-in-out infinite alternate!important;
+}
+.splash-progress span:before{
+  left:-4px!important;
+  right:auto!important;
+  top:-2px!important;
+}
+.splash-progress span:after{
+  animation:splashSnakeRay 900ms linear infinite!important;
+}
+@keyframes splashSnakeRightToLeft{
+  0%{left:calc(100% - 46px)}
+  100%{left:0}
+}
+@keyframes splashSnakeWave{
+  0%{transform:translateY(-2px) rotate(-8deg)}
+  50%{transform:translateY(2px) rotate(7deg)}
+  100%{transform:translateY(-1px) rotate(-6deg)}
+}
