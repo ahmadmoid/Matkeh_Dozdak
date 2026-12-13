@@ -1762,3 +1762,10 @@ body[data-menu-theme] .home-screen:after{
 .table-screen .card.dim{
   opacity:.54!important;
 }
+
+
+/* === ONLY FIX: move player 3 profile + its existing waiting button to the far right ===
+   The ready button remains below the profile; all other seats, cards and controls stay unchanged. */
+.table-screen .seat-right{
+  right:0!important;
+}
