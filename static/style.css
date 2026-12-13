@@ -123,3 +123,145 @@ body[data-card-theme="classic"] .card.backcard{background:repeating-linear-gradi
   .card{max-width:58px;height:104px}.hand{height:112px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* CACTUC premium board redesign — presentation layer only. */
+body[data-theme="purple"]{
+  --bg:#10091d;--felt:#32145b;--felt2:#160b2b;--gold:#e7bd63;--gold-soft:#bd9146;
+  --muted:#c9b9dd;--line:#8f6caa;--red:#c83e59;--ink:#12091e;--accent:#f0c96c;
+}
+body[data-theme="purple"]{background:radial-gradient(ellipse at 50% 34%,#30144e 0%,#180b2b 62%,#090611 100%)}
+body[data-theme="purple"] .table-screen{color:#fff}
+body[data-theme="purple"] .board{
+  border:1px solid #d5ad5d;border-radius:22px;
+  background:
+    radial-gradient(ellipse at 50% 48%,#482174 0%,#321653 42%,#1d0d34 100%);
+  box-shadow:inset 0 0 48px #080313b8,0 8px 24px #08031399,0 0 0 3px #c79d4a18;
+}
+body[data-theme="purple"] .board:before{
+  z-index:0;opacity:.56;
+  background:
+    radial-gradient(circle at 50% 50%,transparent 0 12px,#ffffff0a 13px 14px,transparent 15px 20px),
+    radial-gradient(circle at 50% 50%,#ffffff06 0 2px,transparent 3px),
+    radial-gradient(ellipse at 50% 45%,transparent 35%,#09041455 100%);
+  background-size:38px 38px,38px 38px,100% 100%;
+}
+body[data-theme="purple"] .board:after{inset:7px;border:1px solid #d7b86b38;border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff05}
+
+/* Four contained player plaques, inspired by the MANFEE seat composition. */
+.seat{
+  z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  width:clamp(82px,25%,120px);max-width:29%;min-width:0;min-height:112px;
+  padding:8px 6px 7px;border:1px solid #d8b45f;border-radius:19px;
+  background:linear-gradient(155deg,#171022f5 0%,#0d0918f2 58%,#241338f2 100%);
+  box-shadow:0 5px 16px #080313a8,inset 0 1px #fff2,0 0 0 3px #d6ad5810;
+  backdrop-filter:blur(8px);text-align:center;overflow:hidden;
+}
+.seat .avatar{
+  grid-row:auto;grid-column:auto;flex:none;width:47px;height:47px;border-radius:50%;
+  display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#3b2856,#100b1b 72%);
+  border:2px solid #edc66c;color:#fff0bd;
+  box-shadow:0 0 0 4px #e6bd651a,0 0 17px #e6bd6540,inset 0 0 9px #0008;
+  font-size:23px;line-height:1;
+}
+.seat-name{
+  display:block;width:100%;max-width:100%;min-width:0;grid-column:auto;grid-row:auto;
+  padding:1px 2px;color:#fff9ed;font-size:clamp(9px,2.7vw,11px);font-weight:900;
+  line-height:1.35;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seat-count{display:block;min-width:0;color:#a8e8bd;font-size:10px;font-weight:800;line-height:1.25;white-space:nowrap}
+.seat-status{
+  position:static;display:block;max-width:100%;padding:1px 7px;border:1px solid #d8b45f48;
+  border-radius:20px;background:#090713a8;color:#e9cf91;font-size:8px;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.seat-top{top:12px;left:50%;transform:translateX(-50%)}
+.seat-left{left:8px;top:50%;transform:translateY(-50%)}
+.seat-right{right:8px;top:50%;transform:translateY(-50%)}
+.seat-bottom{bottom:12px;left:50%;transform:translateX(-50%)}
+.seat.active-turn{border-color:#ffe08b;box-shadow:0 0 0 1px #ffe08b,0 0 22px #efc96b88,inset 0 1px #fff5;transform-origin:center}
+.seat-top.active-turn,.seat-bottom.active-turn{transform:translateX(-50%) scale(1.025)}
+.seat-left.active-turn,.seat-right.active-turn{transform:translateY(-50%) scale(1.025)}
+.seat.offline{border-color:#b86c78}.seat.eliminated{opacity:.42;filter:saturate(.55)}
+
+/* Center play zone: deck, pair reveal and game notice stay together. */
+.center-table{
+  z-index:2;left:50%;top:51%;width:min(54%,230px);height:52%;
+  transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;text-align:center;pointer-events:none;
+}
+.deck-stack{
+  flex:none;width:56px;height:76px;border:1px solid #f0cf79;border-radius:10px;
+  background:repeating-linear-gradient(45deg,#25133d,#25133d 5px,#3e2160 5px,#3e2160 9px);
+  color:#f5d77f;box-shadow:2px 2px 0 #12091f,4px 4px 0 #d9b45c55,0 8px 18px #090411aa;
+}
+.deck-stack span{font-size:25px}.deck-stack small{font-size:9px;color:#f5e4bd}
+.pair-reveal{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;min-height:68px;max-width:100%}
+.pair-card{
+  width:46px;height:65px;border-radius:9px;background:linear-gradient(145deg,#fffdf7,#e9dfcf);
+  color:#171326;border:1px solid #d8c6a4;display:grid;place-items:center;
+  font:900 19px Georgia,serif;box-shadow:0 5px 13px #09041199, inset 0 1px #fff;
+}
+.pair-card:nth-child(odd){transform:rotate(-4deg) translateY(2px)}
+.pair-card:nth-child(even){transform:rotate(4deg) translateY(-2px)}
+.pair-card.red{color:#c43d59}
+.center-notice{font-size:10px;font-weight:700;color:#ead7ad;max-width:100%;padding:3px 9px;border-radius:20px;background:#10091d65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 5px #090411}
+.cactuc-watermark{z-index:1;left:50%;top:49%;max-width:88%;gap:0;opacity:1;white-space:nowrap}
+.cactuc-watermark strong{font-size:clamp(28px,8vw,43px);letter-spacing:5px;color:#e7d8ff20;text-shadow:0 2px 14px #09041155}
+.cactuc-watermark small{font-size:clamp(9px,2.6vw,12px);letter-spacing:.35px;color:#e6d9f18a;text-shadow:0 1px 6px #090411}
+
+/* The hand resembles a real fan of ivory playing cards, without a heavy tray. */
+.hand-area{padding:3px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none;min-width:0}
+.hand-title{padding:0 5px;margin-bottom:7px;color:#f8edda;font-size:11px}
+.hand-title span{color:#c9bbdc;font-size:9px}
+.hand{
+  width:100%;height:clamp(104px,15vh,138px);display:flex;align-items:flex-end;
+  justify-content:center;flex-wrap:nowrap;overflow:hidden;direction:ltr;padding:0 2px 3px;min-width:0;
+}
+.card{
+  flex:1 1 0;min-width:0;width:0;max-width:58px;height:clamp(96px,14vh,128px);
+  margin-left:-9px;border-radius:10px;background:linear-gradient(145deg,#fffef9 0%,#f3eddf 68%,#e4d9c5 100%);
+  color:#17152a;border:1px solid #d7c8ac;display:flex;flex-direction:column;
+  justify-content:space-between;align-items:flex-start;padding:5px 5px 6px;
+  font:800 clamp(12px,3.3vw,17px) Georgia,serif;box-shadow:0 5px 13px #08031388, inset 0 1px #fff;
+  transition:transform .16s,opacity .16s,box-shadow .16s;overflow:hidden;
+}
+.card:first-child{margin-left:0}.card.red{color:#bd304f}
+.card span:last-child{align-self:center;font-size:clamp(18px,5vw,26px);line-height:1}
+.card.selected{transform:translateY(-11px);outline:2px solid #ffdc83;z-index:12;box-shadow:0 9px 18px #080313aa}
+.card.dim{opacity:.43}.card.backcard{background:repeating-linear-gradient(45deg,#211238,#211238 5px,#48256b 5px,#48256b 9px);color:#f5d77f;border:1px solid #d9b45c}
+.source-pick .backcard{height:48px}
+.turnbar{color:#f1d99f;font-size:11px;padding:3px 6px}
+.turnbar span{color:#fff}
+.action-row{min-height:40px}
+.action-row .goldbtn{min-width:min(58%,235px);border-radius:26px;padding:11px 18px;font-size:12px;box-shadow:0 5px 15px #09041188, inset 0 1px #fff6}
+.action-feed{color:#d8c9e8}
+.replace-area button{background:#28163b;border-color:#a77dba}
+.theme-panel{background:#160d25f5;border-color:#d4ad5f}
+body[data-theme="purple"] .results{background:#160d25f5;border-color:#d8b45f}
+
+@media(max-width:390px){
+  .seat{width:clamp(76px,23%,94px);max-width:25%;min-height:102px;padding:7px 4px 6px;gap:2px;border-radius:16px}
+  .seat-top,.seat-bottom{width:clamp(104px,31%,128px);max-width:34%}
+  .seat .avatar{width:41px;height:41px;font-size:21px}
+  .seat-name{font-size:9px}.seat-count{font-size:9px}.seat-status{font-size:7px;padding:1px 5px}
+  .seat-top{top:10px}.seat-bottom{bottom:10px}.seat-left{left:6px}.seat-right{right:6px}
+  .center-table{width:52%;height:50%;gap:8px}
+  .deck-stack{width:49px;height:67px}.pair-card{width:41px;height:58px;font-size:17px}
+  .hand{height:clamp(96px,14vh,122px)}
+  .card{height:clamp(88px,13vh,112px);margin-left:-8px;padding:4px 3px 5px;border-radius:8px}
+  .card span:last-child{font-size:clamp(16px,4.6vw,21px)}
+  .action-row .goldbtn{min-width:min(64%,225px);padding:10px 13px}
+}
+@media(max-height:740px){
+  .table-screen{grid-template-rows:36px minmax(0,1fr) 21px auto auto 10px auto auto;gap:3px}
+  .seat{min-height:94px}.seat .avatar{width:39px;height:39px}
+  .hand{height:92px}.card{height:84px}
+  .center-table{height:48%;gap:7px}.deck-stack{width:46px;height:62px}.pair-card{width:38px;height:54px}
+}
+@media(min-width:600px){
+  .seat{width:clamp(112px,22%,145px);max-width:24%;min-height:132px;padding:10px 8px}
+  .seat .avatar{width:58px;height:58px;font-size:27px}.seat-name{font-size:13px}.seat-count{font-size:11px}
+  .center-table{width:48%;height:54%}.deck-stack{width:66px;height:88px}.pair-card{width:54px;height:76px;font-size:22px}
+  .hand{height:132px}.card{height:122px;max-width:64px;margin-left:-10px}
+}
