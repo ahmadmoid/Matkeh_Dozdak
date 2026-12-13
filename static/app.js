@@ -110,7 +110,8 @@ function renderRoom(players){
 }
 function startPolling(){if(poller)clearInterval(poller);poller=setInterval(refresh,1200);}
 async function refresh(){if(!game)return;try{game=await parse(await fetch(`/api/games/${game.id}?init_data=${encodeURIComponent(initData)}&player_id=${encodeURIComponent(me)}`));render();}catch(e){if(e.message.includes('تمام شده')){msg('این بازی قبلاً تمام شده است.',true);stopPolling();}else if(!e.message.includes('پیدا نشد'))msg(e.message,true);}}
-$('start').onclick=async()=>{try{game=await parse(await api(`/api/start`,{game_id:game.id}));render();msg(game.phase==='passing'?'مرحله برداشتن کارت آغاز شد.':'آمادگی تو ثبت شد؛ منتظر دیگران بمان.');}catch(e){msg(e.message,true);}};
+async function markReady(){try{game=await parse(await api(`/api/start`,{game_id:game.id}));render();msg(game.phase==='passing'?'مرحله برداشتن کارت آغاز شد.':'آمادگی تو ثبت شد؛ منتظر دیگران بمان.');}catch(e){msg(e.message,true);}}
+$('start').onclick=markReady;
 $('endTurn').onclick=async()=>{try{game=await parse(await api('/api/end-turn',{game_id:game.id}));selected=[];render();msg('نوبتت تمام شد؛ نوبت بازیکن بعدی است.');}catch(e){msg(e.message,true);}};
 $('back').onclick=goHome;
 
@@ -136,7 +137,7 @@ function render(){
   $('themePanel').classList.toggle('host-theme',game.created_by===Number(tg?.initDataUnsafe?.user?.id));$('themeToggle').classList.toggle('hidden',game.created_by!==Number(tg?.initDataUnsafe?.user?.id));
   const myIndex=players.findIndex(p=>p.id===me);
   const seatMap=[{id:0,index:myIndex},{id:1,index:(myIndex+1)%4},{id:2,index:(myIndex+2)%4},{id:3,index:(myIndex+3)%4}];
-  seatMap.forEach(({id,index})=>{const p=players[index];const node=$(`seat-${id}`);if(!p)return;node.querySelector('.seat-name').textContent=p.name;node.querySelector('.seat-count').textContent=p.eliminated?'مفلس':`${p.card_count} کارت`;node.querySelector('.seat-status').textContent=p.is_bot?'ربات':(p.online?'آنلاین':'آفلاین');const avatar=node.querySelector('.avatar');avatar.textContent=p.is_bot?'🤖':(Array.from((p.name||'؟').trim())[0]||'؟');avatar.setAttribute('aria-label',p.is_bot?'ربات':p.name);node.classList.toggle('offline',!p.online&&!p.is_bot);node.classList.toggle('eliminated',p.eliminated);node.classList.toggle('active-turn',p.id===game.turn_player_id);});
+  seatMap.forEach(({id,index})=>{const p=players[index];const node=$(`seat-${id}`);if(!p)return;node.querySelector('.seat-name').textContent=p.name;node.querySelector('.seat-count').textContent=p.eliminated?'مفلس':`${p.card_count} کارت`;node.querySelector('.seat-status').textContent=p.is_bot?'ربات':(p.online?'آنلاین':'آفلاین');const readyBtn=node.querySelector('.seat-ready');readyBtn.textContent=p.ready?'منتظرم':'جفت کردم';readyBtn.classList.toggle('is-ready',!!p.ready);readyBtn.disabled=game.phase!=='pairing'||p.id!==me||!!p.ready||p.eliminated;readyBtn.onclick=()=>{if(p.id===me&&!p.ready)markReady();};const avatar=node.querySelector('.avatar');avatar.textContent=p.is_bot?'🤖':(Array.from((p.name||'؟').trim())[0]||'؟');avatar.setAttribute('aria-label',p.is_bot?'ربات':p.name);node.classList.toggle('offline',!p.online&&!p.is_bot);node.classList.toggle('eliminated',p.eliminated);node.classList.toggle('active-turn',p.id===game.turn_player_id);});
   $('mycount').textContent=`${self.card_count} کارت`;
   $('phaseLabel').textContent=game.phase==='pairing'?'جفت‌کردن کارت‌ها':game.phase==='passing'?'مرحله برداشتن':'پایان بازی';
   const turn=players.find(p=>p.id===game.turn_player_id),source=players.find(p=>p.id===game.source_player_id);
@@ -166,7 +167,7 @@ $('creatorLink').onclick=()=>{if(tg?.openTelegramLink)tg.openTelegramLink('https
 $('restartGame').onclick=async()=>{try{game=await parse(await api('/api/restart',{game_id:game.id}));$('results').classList.add('hidden');render();await playStartSequence(game.deal_started_at);startPolling();}catch(e){msg(e.message,true);}};
 function renderHand(self,source,turn){
   const hand=$('hand');hand.innerHTML='';
-  (self.hand||[]).forEach(card=>{const el=document.createElement('button');const possible=(self.hand||[]).some(v=>v!==card&&rank(v)===rank(card));el.className='card '+('♥♦'.includes(suit(card))?'red ':'')+(selected.includes(card)?'selected ':'')+(game.phase==='pairing'&&!possible?'dim':'');el.innerHTML=`<span>${rank(card)}</span><span>${suit(card)}</span>`;el.onclick=()=>selectCard(card);hand.appendChild(el);});
+  (self.hand||[]).forEach(card=>{const el=document.createElement('button');const possible=(self.hand||[]).some(v=>v!==card&&rank(v)===rank(card));el.className='card '+('♥♦'.includes(suit(card))?'red ':'')+(selected.includes(card)?'selected ':'')+(game.phase==='pairing'&&!possible?'dim':'');el.innerHTML=`<span class="card-rank">${rank(card)}</span><span class="card-cactus" aria-hidden="true">🌵</span><span class="card-suit">${suit(card)}</span>`;el.onclick=()=>selectCard(card);hand.appendChild(el);});
   if(game.phase==='passing'&&turn?.id===me&&!game.turn_has_drawn&&source){const backs=document.createElement('div');backs.className='source-pick';for(let i=0;i<source.card_count;i++){const b=document.createElement('button');b.className='backcard';b.textContent='♛';b.title='انتخاب کارت پشت‌ورو';b.onclick=()=>draw(i);backs.appendChild(b);}hand.appendChild(backs);}
 }
 async function selectCard(card){
