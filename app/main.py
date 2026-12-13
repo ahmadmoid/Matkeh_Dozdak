@@ -43,14 +43,14 @@ def cleanup_finished_records():
             except (ValueError, TypeError):
                 finished = True
             if finished:
-                updated = c.execute('SELECT updated FROM games WHERE id=?', (row['id'],)).fetchone()
-                if updated and time.time() - float(updated['updated']) > 300:
-                    c.execute('DELETE FROM games WHERE id=?', (row['id'],))
-                    c.execute('DELETE FROM rooms WHERE game_id=?', (row['id'],))
+                c.execute('DELETE FROM games WHERE id=?', (row['id'],))
+                c.execute('DELETE FROM rooms WHERE game_id=?', (row['id'],))
         c.execute('DELETE FROM rooms WHERE game_id NOT IN (SELECT id FROM games)')
 
 
 def save_game(g: Game):
+    # Keep a finished result briefly so every player can see the same winner/loser screen.
+    # It is not retained as match history.
     with db() as c:
         c.execute('INSERT OR REPLACE INTO games VALUES(?,?,?)',
                   (g.id, json.dumps(g.to_dict(), ensure_ascii=False), time.time()))
@@ -58,7 +58,15 @@ def save_game(g: Game):
 
 def load_game(gid: str) -> Optional[Game]:
     with db() as c:
-        row = c.execute('SELECT state FROM games WHERE id=?', (gid,)).fetchone()
+        row = c.execute('SELECT state,updated FROM games WHERE id=?', (gid,)).fetchone()
+        if row and time.time() - row['updated'] > 300:
+            try:
+                if json.loads(row['state']).get('phase') == 'finished':
+                    c.execute('DELETE FROM games WHERE id=?', (gid,))
+                    c.execute('DELETE FROM rooms WHERE game_id=?', (gid,))
+                    row = None
+            except Exception:
+                pass
     return Game.from_dict(json.loads(row['state'])) if row else None
 
 
@@ -133,6 +141,11 @@ class GameRequest(Auth):
     game_id: str
 
 
+class ThemeRequest(GameRequest):
+    theme: str
+    card_theme: str = 'classic'
+
+
 @app.on_event('startup')
 async def startup():
     db()
@@ -143,14 +156,16 @@ async def startup():
     if not WEBAPP_URL:
         logger.error('Telegram webhook not registered: WEBAPP_URL is missing.')
         return
+    global BOT_USERNAME
+    try:
+        if not BOT_USERNAME:
+            me = await telegram('getMe', {})
+            if me and me.get('ok'):
+                BOT_USERNAME = me['result'].get('username', '')
+    except Exception:
+        logger.exception('Could not resolve bot username from Telegram.')
     webhook_url = WEBAPP_URL.rstrip('/') + '/api/telegram/webhook'
     try:
-        global BOT_USERNAME
-        if not BOT_USERNAME:
-            me_result = await telegram('getMe', {})
-            if me_result and me_result.get('ok'):
-                BOT_USERNAME = me_result.get('result', {}).get('username', '')
-                logger.info('Resolved Telegram bot username: %s', BOT_USERNAME)
         result = await telegram('setWebhook', {'url': webhook_url})
         if result and result.get('ok'):
             logger.info('Telegram webhook registered successfully: %s', webhook_url)
@@ -172,15 +187,13 @@ def health():
 
 @app.get('/api/config')
 def config():
-    return {'telegram': bool(BOT_TOKEN), 'bot_username': BOT_USERNAME, 'webapp_url': WEBAPP_URL, 'dev_mode': DEV_MODE,
-            'creator_id': 8545093827, 'creator_username': 'Lanat_Ba_To_Lanati',
-            'creator_url': 'https://t.me/Lanat_Ba_To_Lanati'}
+    return {'telegram': bool(BOT_TOKEN), 'bot_username': BOT_USERNAME, 'webapp_url': WEBAPP_URL, 'dev_mode': DEV_MODE}
 
 
 @app.post('/api/auth')
 def auth(req: Auth):
     u = validate_init_data(req.init_data)
-    return {'user': {'id': u['id'], 'name': (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username', 'بازیکن'), 'username': u.get('username'), 'photo_url': u.get('photo_url')}}
+    return {'user': {'id': u['id'], 'name': (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username', 'بازیکن')}}
 
 
 @app.post('/api/games')
@@ -194,17 +207,19 @@ def create_game(req: CreateGame):
     code = uuid.uuid4().hex[:8].upper()
     host_id = f'tg{uid}'
     if req.mode == 'bots':
-        seats = [(host_id, name, False, uid, u.get('username'), u.get('photo_url'))] + [(f'bot{i}', n, True, None) for i, n in enumerate(['ربات نابغه', 'ربات استاد', 'ربات حرفه‌ای'], 1)]
+        seats = [(host_id, name, False, uid)] + [(f'bot{i}', f'ربات {i}', True, None) for i in range(1, 4)]
         game = Game.new(gid, seats, uid)
         save_game(game)
     else:
-        seats = [{'id': host_id, 'name': name, 'telegram_id': uid, 'is_bot': False, 'username': u.get('username'), 'photo_url': u.get('photo_url')}]
+        seats = [{'id': host_id, 'name': name, 'telegram_id': uid, 'is_bot': False}]
         # Waiting room state is persisted. Hands are dealt again once the host starts with friends/bots.
-        placeholders = [(host_id, name, False, uid, u.get('username'), u.get('photo_url')), ('waiting1', 'جای خالی', False), ('waiting2', 'جای خالی', False), ('waiting3', 'جای خالی', False)]
+        placeholders = [(host_id, name, False, uid), ('waiting1', 'جای خالی', False), ('waiting2', 'جای خالی', False), ('waiting3', 'جای خالی', False)]
         game = Game.new(gid, placeholders, uid)
+        game.phase = 'waiting'
         save_game(game)
         save_room(code, gid, uid, seats)
-    invite = f'https://t.me/{BOT_USERNAME}?start={code}' if BOT_USERNAME else None
+    username = BOT_USERNAME.lstrip('@')
+    invite = f'https://t.me/{username}?start={code}' if username else None
     return {'game': game.public_state(host_id), 'you': host_id, 'code': code,
             'invite_url': invite, 'waiting': req.mode == 'friends', 'game_id': gid}
 
@@ -223,23 +238,22 @@ def join(req: JoinGame):
         raise HTTPException(410, 'این بازی قبلاً تمام شده است.')
     existing = next((s for s in seats if int(s.get('telegram_id') or 0) == uid), None)
     if existing:
-        pid = game.reclaim(uid) or existing['id']
-        game.mark_seen(pid)
-        save_game(game)
-        return {'game': game.public_state(pid), 'you': pid, 'code': req.code, 'waiting': len(seats) < 4, 'game_id': gid}
+        pid = f"tg{uid}"
+        if game.phase != 'waiting':
+            game.reclaim(uid)
+            game.mark_seen(pid)
+            save_game(game)
+            return {'game': game.public_state(pid), 'you': pid, 'code': req.code, 'waiting': False, 'game_id': gid}
+        return {'waiting': True, 'code': req.code, 'players': [s['name'] for s in seats], 'you': pid, 'game_id': gid}
+    if game.phase != 'waiting':
+        raise HTTPException(409, 'بازی شروع شده و جای خالی جدید ندارد.')
     if len(seats) >= 4:
         raise HTTPException(409, 'ظرفیت میز تکمیل است.')
-    name = (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or 'بازیکن'
-    newseat = {'id': f'tg{uid}', 'name': name[:24], 'telegram_id': uid, 'is_bot': False, 'username': u.get('username'), 'photo_url': u.get('photo_url')}
+    name = (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username') or 'بازیکن'
+    newseat = {'id': f'tg{uid}', 'name': name[:24], 'telegram_id': uid, 'is_bot': False}
     seats.append(newseat)
     save_room(req.code, gid, room['host_id'], seats)
-    # Rebuild the deck only when all four places have been assigned.
-    if len(seats) < 4:
-        return {'waiting': True, 'code': req.code, 'players': [s['name'] for s in seats], 'you': newseat['id'], 'game_id': gid}
-    roster = [(s['id'], s['name'], False, s['telegram_id'], s.get('username'), s.get('photo_url')) for s in seats]
-    game = Game.new(gid, roster, room['host_id'])
-    save_game(game)
-    return {'game': game.public_state(newseat['id']), 'you': newseat['id'], 'code': req.code, 'waiting': False, 'game_id': gid}
+    return {'waiting': True, 'code': req.code, 'players': [s['name'] for s in seats], 'you': newseat['id'], 'game_id': gid}
 
 
 @app.get('/api/rooms/{code}')
@@ -252,8 +266,33 @@ def room_status(code: str, init_data: str):
     game = load_game(room['game_id'])
     if not game:
         raise HTTPException(410, 'این بازی قبلاً تمام شده است.')
+    started = game.phase != 'waiting'
+    is_host = int(room['host_id'] or 0) == int(u['id'])
     return {'code': code.upper(), 'players': [s['name'] for s in seats], 'count': len(seats),
-            'ready': len(seats) == 4, 'game_id': room['game_id'], 'you': f"tg{u['id']}"}
+            'ready': len(seats) == 4, 'started': started, 'is_host': is_host,
+            'can_start_humans': is_host and len(seats) == 4 and not started,
+            'can_start_bots': is_host and len(seats) == 2 and not started,
+            'game_id': room['game_id'], 'you': f"tg{u['id']}"}
+
+
+@app.post('/api/rooms/{code}/start')
+def start_room(code: str, req: Auth):
+    u = validate_init_data(req.init_data)
+    room = get_room(code)
+    if not room:
+        raise HTTPException(404, 'اتاق پیدا نشد.')
+    if int(room['host_id'] or 0) != int(u['id']):
+        raise HTTPException(403, 'فقط میزبان می‌تواند بازی را شروع کند.')
+    seats = json.loads(room['seats'])
+    if len(seats) != 4:
+        raise HTTPException(400, 'برای شروع بازی با دوستان، هر چهار صندلی باید بازیکن داشته باشد.')
+    old = load_game(room['game_id'])
+    if not old or old.phase != 'waiting':
+        raise HTTPException(409, 'بازی قبلاً شروع شده است.')
+    roster = [(s['id'], s['name'], False, s['telegram_id']) for s in seats]
+    game = Game.new(room['game_id'], roster, int(u['id']))
+    save_game(game)
+    return {'game': game.public_state(f"tg{u['id']}"), 'you': f"tg{u['id']}", 'game_id': game.id}
 
 
 @app.post('/api/rooms/{code}/fill-bots')
@@ -263,17 +302,55 @@ def fill_room_bots(code: str, req: Auth):
     if not room:
         raise HTTPException(404, 'اتاق پیدا نشد.')
     if int(room['host_id'] or 0) != int(u['id']):
-        raise HTTPException(403, 'فقط سازنده اتاق می‌تواند جای خالی را با ربات پر کند.')
+        raise HTTPException(403, 'فقط میزبان می‌تواند بازی را شروع کند.')
     seats = json.loads(room['seats'])
-    if len(seats) < 2:
-        raise HTTPException(400, 'برای شروع با ربات‌ها حداقل دو بازیکن واقعی لازم است.')
-    while len(seats) < 4:
-        n = len(seats)
-        seats.append({'id': f'bot{n}', 'name': ['ربات نابغه', 'ربات استاد', 'ربات حرفه‌ای'][n-1], 'telegram_id': None, 'is_bot': True})
-    roster = [(s['id'], s['name'], s['is_bot'], s.get('telegram_id'), s.get('username'), s.get('photo_url')) for s in seats]
-    game = Game.new(room['game_id'], roster, room['host_id'])
+    if len(seats) != 2:
+        raise HTTPException(400, 'برای شروع با دو ربات، دقیقاً دو بازیکن واقعی لازم است.')
+    old = load_game(room['game_id'])
+    if not old or old.phase != 'waiting':
+        raise HTTPException(409, 'بازی قبلاً شروع شده است.')
+    for n in (1, 2):
+        seats.append({'id': f'bot{n}', 'name': f'ربات {n}', 'telegram_id': None, 'is_bot': True})
+    roster = [(s['id'], s['name'], s['is_bot'], s.get('telegram_id')) for s in seats]
+    game = Game.new(room['game_id'], roster, int(u['id']))
     save_game(game)
     save_room(code, room['game_id'], room['host_id'], seats)
+    return {'game': game.public_state(f"tg{u['id']}"), 'you': f"tg{u['id']}", 'game_id': game.id}
+
+
+@app.post('/api/restart')
+def restart_game(req: GameRequest):
+    u = validate_init_data(req.init_data)
+    old = load_game(req.game_id)
+    if not old:
+        raise HTTPException(404, 'نتیجه بازی پیدا نشد یا مهلت آن تمام شده است.')
+    if old.created_by != int(u['id']):
+        raise HTTPException(403, 'فقط میزبان می‌تواند بازی را دوباره شروع کند.')
+    if old.phase != 'finished':
+        raise HTTPException(409, 'بازی هنوز تمام نشده است.')
+    roster = [(p.id, p.name, p.is_bot, p.telegram_id) for p in old.players]
+    new_game = Game.new(old.id, roster, old.created_by)
+    new_game.theme = old.theme
+    new_game.card_theme = old.card_theme
+    save_game(new_game)
+    return new_game.public_state(f"tg{u['id']}")
+
+
+@app.post('/api/theme')
+def update_theme(req: ThemeRequest):
+    u = validate_init_data(req.init_data)
+    game = load_game(req.game_id)
+    if not game:
+        raise HTTPException(404, 'بازی پیدا نشد.')
+    if game.created_by != int(u['id']):
+        raise HTTPException(403, 'فقط میزبان می‌تواند ظاهر میز را تغییر دهد.')
+    if req.theme not in ('green', 'purple', 'blueglass', 'herati', 'fire'):
+        raise HTTPException(400, 'طرح میز نامعتبر است.')
+    if req.card_theme not in ('classic', 'ruby', 'ocean', 'ivory', 'emerald'):
+        raise HTTPException(400, 'طرح کارت نامعتبر است.')
+    game.theme = req.theme
+    game.card_theme = req.card_theme
+    save_game(game)
     return game.public_state(f"tg{u['id']}")
 
 
