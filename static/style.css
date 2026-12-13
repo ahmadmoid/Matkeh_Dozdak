@@ -997,3 +997,56 @@ body[data-menu-theme] .home-screen:after{
   from{width:0}
   to{width:100%}
 }
+
+
+/* FINAL FIX: reveal the curved loading stroke from RIGHT to LEFT in 5 seconds.
+   Keep the existing splash markup and all other visuals untouched. */
+.splash-progress{
+  position:relative!important;
+  width:min(220px,58vw)!important;
+  height:30px!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.splash-progress::before{
+  content:"";
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:100% 100%!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 30'%3E%3Cpath d='M3 19 C52 2 161 29 217 10' fill='none' stroke='%23ffffff' stroke-opacity='.24' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")!important;
+}
+.splash-progress span{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:30px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background-color:transparent!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:100% 100%!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2320df82'/%3E%3Cstop offset='1' stop-color='%23f2c46b'/%3E%3C/linearGradient%3E%3Cfilter id='glow'%3E%3CfeGaussianBlur stdDeviation='1.8' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M3 19 C52 2 161 29 217 10' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linecap='round' filter='url(%23glow)'/%3E%3C/svg%3E")!important;
+  box-shadow:none!important;
+  clip-path:inset(0 0 0 100%)!important;
+  animation:matkehCurveReveal 5s linear forwards!important;
+  will-change:clip-path;
+}
+.splash-progress span::before,
+.splash-progress span::after{
+  content:none!important;
+  display:none!important;
+}
+@keyframes matkehCurveReveal{
+  from{clip-path:inset(0 0 0 100%)}
+  to{clip-path:inset(0 0 0 0)}
+}
