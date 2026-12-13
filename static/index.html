@@ -15,7 +15,8 @@
       <div class="eyebrow">HERATI CARD GAME</div>
       <h1>میز بازی آماده است؟</h1>
       <p>چهار جایگاه؛ با دوستان یا ربات‌های هوشمند.</p>
-      <div class="telegram-profile-note">پروفایل و نام شما به‌صورت خودکار از تلگرام دریافت می‌شود.</div>
+      <label for="playerName">نام نمایشی</label>
+      <input id="playerName" maxlength="24" placeholder="نام شما" autocomplete="nickname">
       <div class="choices">
         <button class="choice active" data-mode="friends"><span>♧</span><b>بازی با دوستان</b><small>دعوت با لینک مستقیم</small></button>
         <button class="choice" data-mode="bots"><span>♟</span><b>بازی با ربات‌ها</b><small>یک نفر در برابر سه ربات</small></button>
@@ -34,47 +35,44 @@
       <p id="roomStatus">در انتظار بازیکنان...</p>
       <div id="roomPlayers" class="room-players"></div>
       <button id="shareInvite" class="goldbtn">ارسال لینک دعوت در تلگرام</button>
-      <button id="fillBots" class="ghostbtn full hidden">پرکردن جای خالی با ربات هوشمند</button>
+      <button id="startHumans" class="goldbtn full hidden">شروع بازی</button>
+      <button id="fillBots" class="goldbtn full hidden">شروع بازی با ربات‌ها</button>
       <button id="copyInvite" class="ghostbtn full">کپی لینک دعوت</button>
+      <small class="room-hint">با بازکردن لینک، دوستت وارد همین اتاق می‌شود و روی صندلی منتظر میزبان می‌ماند.</small>
       <button id="cancelRoom" class="textbtn">بازگشت</button>
       <div id="roomMessage" class="message"></div>
     </div>
   </section>
 
   <section id="tableScreen" class="screen table-screen hidden">
-    <div class="table-head"><div class="brandline compact"><span class="brandmark">♛</span><b>ماتکه دزدک</b></div><div class="head-actions"><span id="phaseLabel" class="phase-label">آماده بازی</span><button id="settingsBack" class="tiny-ghost">بازگشت / تنظیمات</button></div></div>
+    <div class="table-head"><button id="back" class="top-back">بازگشت</button><div class="brandline compact"><b>ماتکه دزدک</b></div><button id="themeToggle" class="top-back">ظاهر میز</button><span id="phaseLabel" class="phase-label">آماده بازی</span></div>
+    <div id="themePanel" class="theme-panel hidden"><label>ظاهر میز بازی</label><div class="theme-options"><button data-theme="green">سبز کاکتوس</button><button data-theme="purple">بنفش سلطنتی</button><button data-theme="blueglass">آبی شیشه‌ای</button><button data-theme="herati">قالین هراتی</button><button data-theme="fire">قالین آتشین</button></div><label>پشت کارت‌ها</label><div class="card-theme-options"><button data-card-theme="classic">کلاسیک</button><button data-card-theme="ruby">یاقوتی</button><button data-card-theme="ocean">اقیانوسی</button><button data-card-theme="ivory">عاجی</button><button data-card-theme="emerald">زمردی</button></div></div>
     <div id="board" class="board">
       <div class="seat seat-top" id="seat-2"><span class="avatar">♟</span><b class="seat-name">بازیکن</b><small class="seat-count">—</small><span class="seat-status"></span></div>
       <div class="seat seat-left" id="seat-1"><span class="avatar">♟</span><b class="seat-name">بازیکن</b><small class="seat-count">—</small><span class="seat-status"></span></div>
       <div class="seat seat-right" id="seat-3"><span class="avatar">♟</span><b class="seat-name">بازیکن</b><small class="seat-count">—</small><span class="seat-status"></span></div>
       <div class="seat seat-bottom" id="seat-0"><span class="avatar">♟</span><b class="seat-name">شما</b><small class="seat-count">—</small><span class="seat-status"></span></div>
+      <div class="cactuc-watermark"><strong>CACTUC</strong><small>@Lanat_Ba_To_Lanati</small></div>
       <div class="center-table">
         <div class="deck-stack"><span>♛</span><small>دسته کارت</small></div>
         <div id="pairReveal" class="pair-reveal" aria-live="polite"></div>
         <div id="centerNotice" class="center-notice">ماتکه دزدک</div>
+        <div id="dealLayer" class="deal-layer"></div>
       </div>
-      <div id="dealLayer" class="deal-layer"></div>
     </div>
     <div class="turnbar"><b id="turnbar">نوبت بازی</b><span id="mycount">—</span></div>
     <div class="hand-area"><div class="hand-title"><b>کارت‌های دست شما</b><span>برای انتخاب لمس کن</span></div><div id="hand" class="hand"></div></div>
     <div class="action-row">
       <button id="start" class="goldbtn">آماده‌ام</button>
       <button id="endTurn" class="goldbtn hidden">پایان نوبت</button>
-      <button id="back" class="ghostbtn">خروج موقت</button><a class="creator-inline" href="https://t.me/Lanat_Ba_To_Lanati" target="_blank" rel="noopener">سازنده</a>
+      
     </div>
     <div id="actionFeed" class="action-feed" aria-live="polite"></div>
     <div id="replaceArea" class="replace-area"></div>
-    <div id="results" class="results hidden">
-      <div class="result-crown">♛</div><h2 id="resultTitle">نتیجه بازی</h2><div id="resultDetails"></div>
-      <div class="result-actions">
-        <button id="shareBot" class="goldbtn">اشتراک‌گذاری ربات</button>
-        <a id="creatorLink" class="ghostbtn" href="https://t.me/Lanat_Ba_To_Lanati" target="_blank" rel="noopener">سازنده ربات</a>
-        <button id="restartGame" class="ghostbtn">شروع مجدد</button>
-      </div>
-    </div>
-    <div id="introOverlay" class="intro-overlay hidden"><div class="intro-rays"></div><div id="introText" class="intro-text">ماتکه دزدک</div><div id="introSub" class="intro-sub">آماده شوید</div></div>
+    <div id="results" class="results hidden"><h2>نتیجه بازی</h2><div id="resultPlayers" class="result-players"></div><div class="result-actions"><button id="shareBot" class="ghostbtn">اشتراک‌گذاری ربات</button><button id="creatorLink" class="ghostbtn">سازنده ربات</button><button id="restartGame" class="goldbtn">شروع مجدد</button></div></div>
     <div id="message" class="message"></div>
   </section>
+  <div id="introLayer" class="intro-layer hidden"><div class="intro-stars">✦　🌵　✧　✦　🌟　✧</div><div id="introText" class="intro-text">ماتکه دزدک</div><small>CACTUC</small></div>
   <script src="/static/app.js"></script>
 </body>
 </html>
