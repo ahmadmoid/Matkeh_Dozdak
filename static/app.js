@@ -14,7 +14,7 @@ const screenIds=['splashScreen','homeScreen','profileScreen','settingsScreen','a
 function showScreen(id){screenIds.forEach(x=>$(x)?.classList.toggle('hidden',x!==id));}
 function goHome(){stopPolling();showScreen('homeScreen');updateResumeButton();}
 function setMenuTheme(){menuThemeIndex=(Number(localStorage.getItem('cactucMenuTheme')||0)+1)%3;localStorage.setItem('cactucMenuTheme',String(menuThemeIndex));document.body.dataset.menuTheme=['violet','inferno','emerald'][menuThemeIndex];}
-function updateResumeButton(){const saved=startParam||localStorage.getItem('cactucLastRoom')||'';$('homeResume').classList.toggle('hidden',!saved);}
+function updateResumeButton(){$('homeResume')?.classList.remove('hidden');}
 async function loadProfile(){
   try{
     const data=await parse(await fetch(`/api/profile?init_data=${encodeURIComponent(initData)}`));
@@ -41,7 +41,23 @@ $('menuSettings').onclick=()=>showScreen('settingsScreen');
 $('menuAbout').onclick=()=>showScreen('aboutScreen');
 $('changeMenuTheme').onclick=()=>{setMenuTheme();};
 $('toggleMotion').onclick=()=>{motionEnabled=!motionEnabled;document.body.classList.toggle('motion-off',!motionEnabled);$('toggleMotion').textContent=`حرکت پس‌زمینه: ${motionEnabled?'روشن':'خاموش'}`;};
-$('homeResumeBtn').onclick=async()=>{const saved=startParam||localStorage.getItem('cactucLastRoom')||'';if(!saved)return;try{await joinRoom(saved);}catch(e){$('homeMessage').textContent=e.message;}};
+$('homeResumeBtn').onclick=async()=>{
+  const button=$('homeResumeBtn');button.disabled=true;
+  try{
+    const data=await parse(await api('/api/resume',{}));
+    me=data.you;code=data.code||'';game=data.game||null;
+    if(code)localStorage.setItem('cactucLastRoom',code);
+    if(data.waiting){
+      waitingRoom=true;roomReady=false;
+      inviteUrl=window.BOT_USERNAME?`https://t.me/${window.BOT_USERNAME.replace(/^@/,'')}?start=${code}`:'';
+      showScreen('roomPanel');$('roomStatus').textContent='به اتاق بازی قبلی برگشتی.';
+      await checkRoom();if(!roomPoller)roomPoller=setInterval(checkRoom,1500);
+    }else{
+      waitingRoom=false;roomReady=true;showScreen('tableScreen');render();startPolling();
+    }
+  }catch(e){$('homeMessage').textContent=e.message;}
+  finally{button.disabled=false;}
+};
 
 document.querySelectorAll('.choice').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));button.classList.add('active');mode=button.dataset.mode;}));
 $('create').onclick=()=>createGame(mode);
