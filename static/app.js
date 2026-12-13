@@ -65,11 +65,11 @@ function rank(card){return card.slice(0,-1);}function suit(card){return card.sli
 function render(){
   if(!game)return;
   const players=game.players||[];const self=players.find(p=>p.id===me);if(!self)return;
-  document.body.dataset.theme=game.theme||'green';document.body.dataset.cardTheme=game.card_theme||'classic';
+  document.body.dataset.theme=game.theme||'purple';document.body.dataset.cardTheme=game.card_theme||'classic';
   $('themePanel').classList.toggle('host-theme',game.created_by===Number(tg?.initDataUnsafe?.user?.id));$('themeToggle').classList.toggle('hidden',game.created_by!==Number(tg?.initDataUnsafe?.user?.id));
   const myIndex=players.findIndex(p=>p.id===me);
   const seatMap=[{id:0,index:myIndex},{id:1,index:(myIndex+1)%4},{id:2,index:(myIndex+2)%4},{id:3,index:(myIndex+3)%4}];
-  seatMap.forEach(({id,index})=>{const p=players[index];const node=$(`seat-${id}`);if(!p)return;node.querySelector('.seat-name').textContent=p.name;node.querySelector('.seat-count').textContent=p.eliminated?'مفلس':`${p.card_count} کارت`;node.querySelector('.seat-status').textContent=p.is_bot?'ربات':(p.online?'آنلاین':'آفلاین');node.classList.toggle('offline',!p.online&&!p.is_bot);node.classList.toggle('eliminated',p.eliminated);node.classList.toggle('active-turn',p.id===game.turn_player_id);});
+  seatMap.forEach(({id,index})=>{const p=players[index];const node=$(`seat-${id}`);if(!p)return;node.querySelector('.seat-name').textContent=p.name;node.querySelector('.seat-count').textContent=p.eliminated?'مفلس':`${p.card_count} کارت`;node.querySelector('.seat-status').textContent=p.is_bot?'ربات':(p.online?'آنلاین':'آفلاین');const avatar=node.querySelector('.avatar');avatar.textContent=p.is_bot?'🤖':(Array.from((p.name||'؟').trim())[0]||'؟');avatar.setAttribute('aria-label',p.is_bot?'ربات':p.name);node.classList.toggle('offline',!p.online&&!p.is_bot);node.classList.toggle('eliminated',p.eliminated);node.classList.toggle('active-turn',p.id===game.turn_player_id);});
   $('mycount').textContent=`${self.card_count} کارت`;
   $('phaseLabel').textContent=game.phase==='pairing'?'جفت‌کردن کارت‌ها':game.phase==='passing'?'مرحله برداشتن':'پایان بازی';
   const turn=players.find(p=>p.id===game.turn_player_id),source=players.find(p=>p.id===game.source_player_id);
