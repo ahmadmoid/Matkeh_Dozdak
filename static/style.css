@@ -556,3 +556,143 @@ body.motion-off .menu-particles,body.motion-off .home-screen:before,body.motion-
 .lobby-screen:after,.utility-screen:after,.room-screen:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.2;background-image:radial-gradient(circle,#ffc06a 0 1px,transparent 2px),radial-gradient(circle,#ff6d36 0 1px,transparent 2px);background-size:139px 177px,197px 213px;animation:emberDrift 15s linear infinite}
 .lobby-card,.utility-card,.room-card{position:relative;z-index:1}
 .splash-screen:after{content:"";position:absolute;top:7%;right:18%;width:2px;height:34%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 8px #d8ffe7);background:linear-gradient(180deg,transparent,#d8ffe7,#35ff9d,transparent);clip-path:polygon(48% 0,100% 0,58% 36%,100% 36%,18% 100%,42% 48%,0 48%);animation:softLightning 8s ease-in-out infinite}
+
+
+/* === CACTUC crimson glass home-menu theme (home screen only) === */
+.home-screen{
+  background:#090306!important;
+  isolation:isolate;
+}
+body[data-menu-theme] .home-screen:after{
+  background:
+    radial-gradient(ellipse at 50% 16%,#b51e2d55 0%,transparent 48%),
+    radial-gradient(ellipse at 12% 82%,#7b101e66 0%,transparent 42%),
+    radial-gradient(ellipse at 88% 70%,#bd302b38 0%,transparent 40%),
+    linear-gradient(155deg,#16070b 0%,#3b080f 42%,#170609 76%,#050305 100%)!important;
+  animation:homeFireGlow 7s ease-in-out infinite alternate;
+}
+.home-screen:before{
+  content:"🌵";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  left:50%;
+  top:48%;
+  transform:translate(-50%,-50%);
+  font-size:clamp(150px,42vw,290px);
+  line-height:1;
+  opacity:.055;
+  filter:blur(.35px) saturate(.7);
+  text-shadow:0 0 55px #ff4b45;
+  animation:cactusBreath 8s ease-in-out infinite;
+}
+.menu-brand b{
+  background:linear-gradient(100deg,#69c5ff 0%,#f4d36b 52%,#75c9ff 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 0 18px #6bbfff22;
+}
+.menu-emblem{
+  border-color:#e7bd6c!important;
+  color:#f5d36e!important;
+  background:linear-gradient(145deg,#240910,#080609)!important;
+  box-shadow:0 0 18px #e4a64a22!important;
+}
+.menu-owner a{
+  color:#f0c5c8!important;
+  text-shadow:0 0 12px #ff4b5528!important;
+}
+
+/* All home-menu buttons share one red glass appearance. */
+.home-screen .menu-game,
+.home-screen .menu-tools button,
+.home-screen .home-resume button{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:#fff!important;
+  border:1px solid #ff9da5b8!important;
+  background:linear-gradient(135deg,#c52b3bd9 0%,#8d1425ed 48%,#bd2635dc 100%)!important;
+  box-shadow:
+    inset 0 1px 1px #ffffff55,
+    inset 0 -8px 18px #3b050b44,
+    0 5px 18px #0007!important;
+  text-shadow:0 1px 3px #35040a99;
+}
+.home-screen .menu-game b,
+.home-screen .menu-game small,
+.home-screen .menu-game em,
+.home-screen .menu-tools button b,
+.home-screen .menu-tools button span,
+.home-screen .home-resume button{
+  color:#fff!important;
+}
+.home-screen .menu-game small{opacity:.9}
+.home-screen .menu-game em{
+  background:#ffffff20!important;
+  border:1px solid #ffffff66;
+  border-radius:30px;
+}
+.home-screen .menu-icon{
+  color:#fff!important;
+  background:#5b0c18aa!important;
+  border-color:#ffffff80!important;
+  box-shadow:inset 0 1px #ffffff44!important;
+}
+.home-screen .menu-game:before,
+.home-screen .menu-tools button:before,
+.home-screen .home-resume button:before{
+  content:"";
+  position:absolute;
+  z-index:3;
+  top:-45%;
+  left:-35%;
+  width:24%;
+  height:190%;
+  pointer-events:none;
+  opacity:0;
+  transform:rotate(24deg);
+  background:linear-gradient(90deg,transparent,#ffffff20 25%,#ffffffd9 50%,#ffffff35 72%,transparent);
+  filter:blur(1px);
+  animation:buttonLightArrow 2.8s ease-in-out infinite;
+}
+.home-screen .menu-tools button:nth-child(2):before{animation-delay:.35s}
+.home-screen .menu-tools button:nth-child(3):before{animation-delay:.7s}
+.home-screen .menu-game:nth-child(2):before{animation-delay:1.05s}
+.home-screen .home-resume button:before{animation-delay:1.4s}
+.home-screen .menu-game:active,
+.home-screen .menu-tools button:active,
+.home-screen .home-resume button:active{
+  filter:brightness(1.12)!important;
+}
+.home-screen .home-resume button{
+  border-color:#ffadb2!important;
+  border-radius:15px;
+  padding:11px;
+}
+.menu-footer{color:#e5c4c7!important}
+
+@keyframes buttonLightArrow{
+  0%,12%{left:-38%;opacity:0}
+  20%{opacity:.9}
+  58%{left:118%;opacity:.75}
+  68%,100%{left:118%;opacity:0}
+}
+@keyframes homeFireGlow{
+  0%{filter:saturate(.9) brightness(.88)}
+  50%{filter:saturate(1.18) brightness(1.06)}
+  100%{filter:saturate(1.05) brightness(.94)}
+}
+@keyframes cactusBreath{
+  0%,100%{opacity:.035;transform:translate(-50%,-50%) scale(.96)}
+  50%{opacity:.075;transform:translate(-50%,-50%) scale(1.04)}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-screen:before,
+  body[data-menu-theme] .home-screen:after,
+  .home-screen .menu-game:before,
+  .home-screen .menu-tools button:before,
+  .home-screen .home-resume button:before{animation:none!important}
+}
