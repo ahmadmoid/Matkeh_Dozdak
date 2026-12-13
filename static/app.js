@@ -184,19 +184,41 @@ async function playStartSequence(startedAt){
   introRunning=true;
   const layer=$('introLayer');
   if(!layer){animateDeal();introRunning=false;return;}
-  layer.classList.remove('hidden');
-  const total=8.0, elapsed=startedAt?Math.max(0,(Date.now()/1000-startedAt)):0;
-  const steps=[{t:0,text:'ماتکه دزدک'},{t:5,text:'۳'},{t:6,text:'۲'},{t:7,text:'۱'}];
+  const welcome=$('introText'), countdown=$('introCountdown');
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const total=8; // سه ثانیه خوش‌آمدگویی + پنج ثانیه اجرای سینمایی و شمارش
+  const elapsed=startedAt?Math.max(0,(Date.now()/1000-startedAt)):0;
   const end=Date.now()+Math.max(0,(total-elapsed)*1000);
-  for(const step of steps){
-    const wait=Math.max(0,step.t-elapsed);
-    if(wait>0)await new Promise(r=>setTimeout(r,wait*1000));
-    if(Date.now()>end)break;
-    $('introText').textContent=step.text;
-    $('introText').classList.remove('intro-pop');void $('introText').offsetWidth;$('introText').classList.add('intro-pop');
+  layer.classList.remove('hidden','intro-cinema');
+  countdown?.classList.add('hidden');
+  if(welcome){
+    welcome.innerHTML='به ماتکه دزدک خوش آمدید<br><span>آماده یک رقابت دوستانه باشید!</span>';
+    welcome.classList.remove('intro-pop');void welcome.offsetWidth;welcome.classList.add('intro-pop');
   }
-  const remaining=end-Date.now();if(remaining>0)await new Promise(r=>setTimeout(r,remaining));
-  layer.classList.add('hidden');animateDeal();introRunning=false;
+  const welcomeRemaining=Math.max(0,3000-elapsed*1000);
+  if(welcomeRemaining)await sleep(welcomeRemaining);
+  if(Date.now()<end){
+    layer.classList.add('intro-cinema');
+    welcome?.classList.add('hidden');
+    countdown?.classList.remove('hidden');
+    const countdownStart=Date.now()-Math.max(0,elapsed*1000-3000);
+    for(const [number,at] of [['۳',0],['۲',1667],['۱',3334]]){
+      const wait=Math.max(0,at-(Date.now()-countdownStart));
+      if(wait)await sleep(wait);
+      if(Date.now()>=end)break;
+      if(countdown){
+        countdown.textContent=number;
+        countdown.classList.remove('count-pop');void countdown.offsetWidth;countdown.classList.add('count-pop');
+      }
+    }
+  }
+  const remaining=end-Date.now();if(remaining>0)await sleep(remaining);
+  layer.classList.add('hidden');
+  layer.classList.remove('intro-cinema');
+  welcome?.classList.remove('hidden');
+  countdown?.classList.add('hidden');
+  animateDeal();
+  introRunning=false;
 }
 
 function animateDeal(){
