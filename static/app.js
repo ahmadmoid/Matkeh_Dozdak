@@ -107,7 +107,7 @@ async function boot(){
     if(profileIsNew){openProfile();$('profileMessage').textContent='برای اولین ورود، نام نمایشی خودت را انتخاب کن.';}
     else if(pendingInvite){pendingInvite=false;try{await joinRoom(startParam);}catch(e){showScreen('homeScreen');$('homeMessage').textContent=e.message;updateResumeButton();}}
     else{showScreen('homeScreen');updateResumeButton();}
-  },6000);
+  },5000);
   fetch('/api/config').then(r=>r.json()).then(c=>{window.BOT_USERNAME=c.bot_username||'';}).catch(()=>{});
 }
 boot();
