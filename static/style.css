@@ -1679,3 +1679,37 @@ body[data-menu-theme] .home-screen:after{
   .table-screen .seat-ready{min-width:39px!important;max-width:51px!important;padding:3px 4px!important;font-size:7px!important}
   .table-screen .seat-name{font-size:9px!important}
 }
+
+/* === READY BUTTON: separate and on the right of every player's profile === */
+.table-screen .seat{
+  overflow:visible!important;
+}
+.table-screen .seat-title{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.table-screen .seat-name{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.table-screen .seat-ready{
+  position:absolute!important;
+  left:calc(100% + 5px)!important;
+  right:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  width:50px!important;
+  min-width:46px!important;
+  max-width:50px!important;
+  margin:0!important;
+  z-index:12!important;
+}
+/* Keep the right-side profile and its separate button inside the board. */
+.table-screen .seat-right{
+  right:55px!important;
+}
