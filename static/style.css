@@ -1282,3 +1282,78 @@ body[data-menu-theme] .home-screen:after{
 }
 
 .intro-layer.hidden{display:none!important}
+
+
+/* === User-approved table refinements: header placement + blue/red glass felt === */
+/* Keep all game elements and their positions intact; only move the existing theme button. */
+.table-screen .table-head #themeToggle{
+  grid-column:3!important;
+  justify-self:end!important;
+  align-self:center!important;
+}
+.table-screen .table-head #back{
+  grid-column:1!important;
+  justify-self:start!important;
+  align-self:center!important;
+}
+.table-screen .table-head .brandline.compact{
+  grid-column:2!important;
+  justify-self:center!important;
+  align-self:center!important;
+}
+.table-screen .table-head .brandline.compact b{
+  display:inline-block;
+  padding:2px 9px;
+  border-radius:10px;
+  color:#ffe3ef!important;
+  background:linear-gradient(110deg,rgba(9,15,38,.30),rgba(135,26,64,.22),rgba(8,15,36,.34));
+  -webkit-backdrop-filter:blur(8px) saturate(135%);
+  backdrop-filter:blur(8px) saturate(135%);
+  -webkit-text-fill-color:transparent;
+  background-image:linear-gradient(105deg,#ffb2ca 0%,#f34c79 36%,#f6d8e3 54%,#a91f4e 76%,#f8b8cf 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  text-shadow:0 0 12px rgba(220,45,100,.28);
+}
+
+/* The felt itself carries the colors, drifting stars and cactus artwork.
+   No extra DOM layer, panel, or overlay is added. */
+.table-screen #board.board{
+  background-color:#090d25!important;
+  background-image:
+    radial-gradient(ellipse at 16% 18%,rgba(25,112,220,.72) 0%,transparent 47%),
+    radial-gradient(ellipse at 86% 22%,rgba(177,24,67,.64) 0%,transparent 49%),
+    radial-gradient(ellipse at 50% 88%,rgba(20,52,118,.62) 0%,transparent 55%),
+    radial-gradient(circle,rgba(255,255,255,.82) 0 1px,transparent 2.2px),
+    radial-gradient(circle,rgba(255,190,220,.72) 0 1px,transparent 2.3px),
+    radial-gradient(circle,rgba(132,195,255,.78) 0 1.2px,transparent 2.5px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 120'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2395f5c0'/%3E%3Cstop offset='.48' stop-color='%2324b879'/%3E%3Cstop offset='1' stop-color='%230d684f'/%3E%3C/linearGradient%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='3' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg fill='url(%23c)' stroke='%23a7ffd0' stroke-opacity='.55' stroke-width='1.4' filter='url(%23g)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M39 108V29c0-8 5-14 11-14s11 6 11 14v24h8V42c0-6 4-10 9-10s9 4 9 10v24c0 7-5 12-12 12H61v30z'/%3E%3Cpath d='M39 58H27c-7 0-12-5-12-12V34c0-6 4-10 9-10s9 4 9 10v7h6z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat,repeat,no-repeat!important;
+  background-size:100% 100%,100% 100%,100% 100%,113px 137px,157px 181px,211px 197px,54px 72px!important;
+  background-position:0 0,0 0,0 0,12px 8px,48px 31px,91px 57px,calc(50% + 108px) calc(50% + 12px)!important;
+  animation:matkehBlueRedFelt 15s ease-in-out infinite alternate!important;
+}
+.table-screen #board.board:before{
+  opacity:.18!important;
+  background:
+    radial-gradient(ellipse at 50% 45%,transparent 32%,rgba(4,7,24,.62) 100%),
+    linear-gradient(135deg,rgba(255,255,255,.05),transparent 42%,rgba(255,80,130,.06))!important;
+  background-size:100% 100%!important;
+}
+.table-screen #board.board:after{
+  border-color:rgba(190,205,255,.16)!important;
+  box-shadow:inset 0 0 18px rgba(20,50,110,.12)!important;
+}
+@keyframes matkehBlueRedFelt{
+  0%{
+    background-position:0 0,0 0,0 0,12px 8px,48px 31px,91px 57px,calc(50% + 108px) calc(50% + 12px);
+    filter:saturate(1.04) brightness(.98);
+  }
+  100%{
+    background-position:0 0,0 0,0 0,-22px -125px,88px -150px,35px -140px,calc(50% - 104px) calc(50% - 8px);
+    filter:saturate(1.22) brightness(1.06);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .table-screen #board.board{animation:none!important}
+}
