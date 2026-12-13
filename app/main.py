@@ -43,19 +43,17 @@ def cleanup_finished_records():
             except (ValueError, TypeError):
                 finished = True
             if finished:
-                c.execute('DELETE FROM games WHERE id=?', (row['id'],))
-                c.execute('DELETE FROM rooms WHERE game_id=?', (row['id'],))
+                updated = c.execute('SELECT updated FROM games WHERE id=?', (row['id'],)).fetchone()
+                if updated and time.time() - float(updated['updated']) > 300:
+                    c.execute('DELETE FROM games WHERE id=?', (row['id'],))
+                    c.execute('DELETE FROM rooms WHERE game_id=?', (row['id'],))
         c.execute('DELETE FROM rooms WHERE game_id NOT IN (SELECT id FROM games)')
 
 
 def save_game(g: Game):
     with db() as c:
-        if g.phase == 'finished':
-            c.execute('DELETE FROM games WHERE id=?', (g.id,))
-            c.execute('DELETE FROM rooms WHERE game_id=?', (g.id,))
-        else:
-            c.execute('INSERT OR REPLACE INTO games VALUES(?,?,?)',
-                      (g.id, json.dumps(g.to_dict(), ensure_ascii=False), time.time()))
+        c.execute('INSERT OR REPLACE INTO games VALUES(?,?,?)',
+                  (g.id, json.dumps(g.to_dict(), ensure_ascii=False), time.time()))
 
 
 def load_game(gid: str) -> Optional[Game]:
@@ -147,6 +145,12 @@ async def startup():
         return
     webhook_url = WEBAPP_URL.rstrip('/') + '/api/telegram/webhook'
     try:
+        global BOT_USERNAME
+        if not BOT_USERNAME:
+            me_result = await telegram('getMe', {})
+            if me_result and me_result.get('ok'):
+                BOT_USERNAME = me_result.get('result', {}).get('username', '')
+                logger.info('Resolved Telegram bot username: %s', BOT_USERNAME)
         result = await telegram('setWebhook', {'url': webhook_url})
         if result and result.get('ok'):
             logger.info('Telegram webhook registered successfully: %s', webhook_url)
@@ -168,13 +172,15 @@ def health():
 
 @app.get('/api/config')
 def config():
-    return {'telegram': bool(BOT_TOKEN), 'bot_username': BOT_USERNAME, 'webapp_url': WEBAPP_URL, 'dev_mode': DEV_MODE}
+    return {'telegram': bool(BOT_TOKEN), 'bot_username': BOT_USERNAME, 'webapp_url': WEBAPP_URL, 'dev_mode': DEV_MODE,
+            'creator_id': 8545093827, 'creator_username': 'Lanat_Ba_To_Lanati',
+            'creator_url': 'https://t.me/Lanat_Ba_To_Lanati'}
 
 
 @app.post('/api/auth')
 def auth(req: Auth):
     u = validate_init_data(req.init_data)
-    return {'user': {'id': u['id'], 'name': (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username', 'بازیکن')}}
+    return {'user': {'id': u['id'], 'name': (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username', 'بازیکن'), 'username': u.get('username'), 'photo_url': u.get('photo_url')}}
 
 
 @app.post('/api/games')
@@ -188,13 +194,13 @@ def create_game(req: CreateGame):
     code = uuid.uuid4().hex[:8].upper()
     host_id = f'tg{uid}'
     if req.mode == 'bots':
-        seats = [(host_id, name, False, uid)] + [(f'bot{i}', n, True, None) for i, n in enumerate(['ربات نابغه', 'ربات استاد', 'ربات حرفه‌ای'], 1)]
+        seats = [(host_id, name, False, uid, u.get('username'), u.get('photo_url'))] + [(f'bot{i}', n, True, None) for i, n in enumerate(['ربات نابغه', 'ربات استاد', 'ربات حرفه‌ای'], 1)]
         game = Game.new(gid, seats, uid)
         save_game(game)
     else:
-        seats = [{'id': host_id, 'name': name, 'telegram_id': uid, 'is_bot': False}]
+        seats = [{'id': host_id, 'name': name, 'telegram_id': uid, 'is_bot': False, 'username': u.get('username'), 'photo_url': u.get('photo_url')}]
         # Waiting room state is persisted. Hands are dealt again once the host starts with friends/bots.
-        placeholders = [(host_id, name, False, uid), ('waiting1', 'جای خالی', False), ('waiting2', 'جای خالی', False), ('waiting3', 'جای خالی', False)]
+        placeholders = [(host_id, name, False, uid, u.get('username'), u.get('photo_url')), ('waiting1', 'جای خالی', False), ('waiting2', 'جای خالی', False), ('waiting3', 'جای خالی', False)]
         game = Game.new(gid, placeholders, uid)
         save_game(game)
         save_room(code, gid, uid, seats)
@@ -224,13 +230,13 @@ def join(req: JoinGame):
     if len(seats) >= 4:
         raise HTTPException(409, 'ظرفیت میز تکمیل است.')
     name = (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or 'بازیکن'
-    newseat = {'id': f'tg{uid}', 'name': name[:24], 'telegram_id': uid, 'is_bot': False}
+    newseat = {'id': f'tg{uid}', 'name': name[:24], 'telegram_id': uid, 'is_bot': False, 'username': u.get('username'), 'photo_url': u.get('photo_url')}
     seats.append(newseat)
     save_room(req.code, gid, room['host_id'], seats)
     # Rebuild the deck only when all four places have been assigned.
     if len(seats) < 4:
         return {'waiting': True, 'code': req.code, 'players': [s['name'] for s in seats], 'you': newseat['id'], 'game_id': gid}
-    roster = [(s['id'], s['name'], False, s['telegram_id']) for s in seats]
+    roster = [(s['id'], s['name'], False, s['telegram_id'], s.get('username'), s.get('photo_url')) for s in seats]
     game = Game.new(gid, roster, room['host_id'])
     save_game(game)
     return {'game': game.public_state(newseat['id']), 'you': newseat['id'], 'code': req.code, 'waiting': False, 'game_id': gid}
@@ -264,7 +270,7 @@ def fill_room_bots(code: str, req: Auth):
     while len(seats) < 4:
         n = len(seats)
         seats.append({'id': f'bot{n}', 'name': ['ربات نابغه', 'ربات استاد', 'ربات حرفه‌ای'][n-1], 'telegram_id': None, 'is_bot': True})
-    roster = [(s['id'], s['name'], s['is_bot'], s.get('telegram_id')) for s in seats]
+    roster = [(s['id'], s['name'], s['is_bot'], s.get('telegram_id'), s.get('username'), s.get('photo_url')) for s in seats]
     game = Game.new(room['game_id'], roster, room['host_id'])
     save_game(game)
     save_room(code, room['game_id'], room['host_id'], seats)
