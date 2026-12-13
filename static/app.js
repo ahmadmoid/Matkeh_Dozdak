@@ -1,6 +1,7 @@
 const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
 let mode='friends', game=null, me=null, code='', inviteUrl='', selected=[], poller=null, roomPoller=null, waitingRoom=false, roomReady=false, lastPrivateShown='', isHost=false, introRunning=false;
+let profileName='', profileAvatar='', profileIsNew=false, motionEnabled=true, menuThemeIndex=0, pendingInvite=false;
 const $ = id => document.getElementById(id);
 const initData = tg?.initData || '';
 const startParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('startapp') || '';
@@ -9,21 +10,55 @@ async function parse(response){const data=await response.json();if(!response.ok)
 function msg(text, error=false){$('message').textContent=text||'';$('message').classList.toggle('error',error);}
 function lobbyMsg(text){$('lobbyMessage').textContent=text||'';}
 function stopPolling(){if(poller)clearInterval(poller);if(roomPoller)clearInterval(roomPoller);poller=roomPoller=null;}
-function showScreen(id){['lobby','roomPanel','tableScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+const screenIds=['splashScreen','homeScreen','profileScreen','settingsScreen','aboutScreen','lobby','roomPanel','tableScreen'];
+function showScreen(id){screenIds.forEach(x=>$(x)?.classList.toggle('hidden',x!==id));}
+function goHome(){stopPolling();showScreen('homeScreen');updateResumeButton();}
+function setMenuTheme(){menuThemeIndex=(Number(localStorage.getItem('cactucMenuTheme')||0)+1)%3;localStorage.setItem('cactucMenuTheme',String(menuThemeIndex));document.body.dataset.menuTheme=['violet','inferno','emerald'][menuThemeIndex];}
+function updateResumeButton(){const saved=startParam||localStorage.getItem('cactucLastRoom')||'';$('homeResume').classList.toggle('hidden',!saved);}
+async function loadProfile(){
+  try{
+    const data=await parse(await fetch(`/api/profile?init_data=${encodeURIComponent(initData)}`));
+    profileName=data.is_new?'':(data.display_name||'');profileAvatar=data.avatar_data||'';profileIsNew=!!data.is_new;
+    $('playerName').value=profileName;$('profileName').value=profileName;
+    $('playerName').classList.toggle('hidden',!profileIsNew);$('playerNameLabel').classList.toggle('hidden',!profileIsNew);
+    renderProfilePreview();
+  }catch(e){profileName=tg?.initDataUnsafe?.user?.first_name||'';$('playerName').value=profileName;$('profileName').value=profileName;}
+}
+function renderProfilePreview(){const node=$('profilePreview');if(!node)return;node.textContent=profileAvatar?'':(Array.from(profileName||'؟')[0]||'؟');node.style.backgroundImage=profileAvatar?`url("${profileAvatar}")`:'';}
+function openProfile(){ $('profileName').value=profileName;$('profileMessage').textContent=profileIsNew?'برای شروع، نام نمایشی خودت را ثبت کن.':'';renderProfilePreview();showScreen('profileScreen'); }
+async function saveProfile(){
+  const name=$('profileName').value.trim();if(!name){$('profileMessage').textContent='لطفاً یک نام وارد کن.';return;}
+  try{const data=await parse(await api('/api/profile',{display_name:name,avatar_data:profileAvatar}));profileName=data.display_name;profileAvatar=data.avatar_data||'';profileIsNew=false;$('playerName').value=profileName;$('playerName').classList.add('hidden');$('playerNameLabel').classList.add('hidden');renderProfilePreview();$('profileMessage').textContent='پروفایل ذخیره شد.';if(pendingInvite){pendingInvite=false;await joinRoom(startParam);}else{setTimeout(()=>showScreen('homeScreen'),650);}}
+  catch(e){$('profileMessage').textContent=e.message;}
+}
+$('profilePhoto').addEventListener('change',()=>{const file=$('profilePhoto').files?.[0];if(!file)return;if(!file.type.startsWith('image/')){$('profileMessage').textContent='یک تصویر معتبر انتخاب کن.';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');const size=256;canvas.width=size;canvas.height=size;const scale=Math.max(size/img.width,size/img.height);const w=img.width*scale,h=img.height*scale;canvas.getContext('2d').drawImage(img,(size-w)/2,(size-h)/2,w,h);profileAvatar=canvas.toDataURL('image/jpeg',.78);renderProfilePreview();};img.src=reader.result;};reader.readAsDataURL(file);});
+$('saveProfile').onclick=saveProfile;
+document.querySelectorAll('[data-gohome]').forEach(b=>b.onclick=goHome);
+$('menuStart').onclick=()=>{showScreen('lobby');};
+$('menuPractice').onclick=()=>createGame('bots');
+$('menuProfile').onclick=openProfile;
+$('menuSettings').onclick=()=>showScreen('settingsScreen');
+$('menuAbout').onclick=()=>showScreen('aboutScreen');
+$('changeMenuTheme').onclick=()=>{setMenuTheme();};
+$('toggleMotion').onclick=()=>{motionEnabled=!motionEnabled;document.body.classList.toggle('motion-off',!motionEnabled);$('toggleMotion').textContent=`حرکت پس‌زمینه: ${motionEnabled?'روشن':'خاموش'}`;};
+$('homeResumeBtn').onclick=async()=>{const saved=startParam||localStorage.getItem('cactucLastRoom')||'';if(!saved)return;try{await joinRoom(saved);}catch(e){$('homeMessage').textContent=e.message;}};
 
 document.querySelectorAll('.choice').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));button.classList.add('active');mode=button.dataset.mode;}));
-$('create').onclick=async()=>{
+$('create').onclick=()=>createGame(mode);
+async function createGame(selectedMode){
+  mode=selectedMode;
   try{
-    const data=await parse(await api('/api/games',{player_name:$('playerName').value||'بازیکن',mode}));
+    const name=profileName||$('playerName').value||'بازیکن';
+    const data=await parse(await api('/api/games',{player_name:name,mode}));
     me=data.you;code=data.code||'';inviteUrl=data.invite_url||'';game=data.game;waitingRoom=!!data.waiting;roomReady=!waitingRoom;
-    if(waitingRoom){showScreen('roomPanel');$('roomStatus').textContent='اتاق ساخته شد؛ لینک را برای دوستت بفرست.';renderRoom([$('playerName').value||'شما']);$('fillBots').classList.add('hidden');roomPoller=setInterval(checkRoom,1500);}
-    else{showScreen('tableScreen');render();await playStartSequence(game.deal_started_at);startPolling();msg('جفت‌های هم‌رتبه را خودت انتخاب کن.');}
+    if(waitingRoom){localStorage.setItem('cactucLastRoom',code);showScreen('roomPanel');$('roomStatus').textContent='میز ساخته شد؛ دوستانت را دعوت کن.';renderRoom([{name:name,is_bot:false,is_host:true}]);$('fillBots').classList.add('hidden');checkRoom();roomPoller=setInterval(checkRoom,1500);}
+    else{localStorage.removeItem('cactucLastRoom');showScreen('tableScreen');render();await playStartSequence(game.deal_started_at);startPolling();msg('جفت‌های هم‌رتبه را خودت انتخاب کن.');}
   }catch(e){lobbyMsg(e.message);}
-};
+}
 async function joinRoom(joinCode){
   const data=await parse(await api('/api/join',{code:joinCode}));
-  me=data.you;code=data.code||joinCode;game=data.game||null;waitingRoom=!!data.waiting;roomReady=!waitingRoom;
-  if(waitingRoom){showScreen('roomPanel');$('roomStatus').textContent='وارد اتاق شدی؛ روی صندلی منتظر شروع میزبان هستی.';roomPoller=setInterval(checkRoom,1500);return;}
+  me=data.you;code=data.code||joinCode;localStorage.setItem('cactucLastRoom',code);game=data.game||null;waitingRoom=!!data.waiting;roomReady=!waitingRoom;
+  if(waitingRoom){showScreen('roomPanel');$('roomStatus').textContent='وارد اتاق شدی؛ صندلی تو رزرو شد.';await checkRoom();if(!roomPoller)roomPoller=setInterval(checkRoom,1500);return;}
   showScreen('tableScreen');render();await playStartSequence(game.deal_started_at);startPolling();
 }
 $('shareInvite').onclick=shareInvite;
@@ -34,32 +69,48 @@ function shareInvite(){
   const share=`https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(text)}`;
   if(tg?.openTelegramLink)tg.openTelegramLink(share);else if(navigator.share)navigator.share({title:'ماتکه دزدک',text,url:inviteUrl}).catch(()=>{});else location.href=share;
 }
-$('fillBots').onclick=async()=>{try{const data=await parse(await api(`/api/rooms/${code}/fill-bots`,{}));game=data.game;me=data.you;waitingRoom=false;roomReady=true;showScreen('tableScreen');render();await playStartSequence(game.deal_started_at);startPolling();msg('بازی با دو ربات آغاز شد.');}catch(e){$('roomMessage').textContent=e.message;}};
+$('fillBots').onclick=async()=>{try{const data=await parse(await api(`/api/rooms/${code}/fill-bots`,{}));game=data.game;me=data.you;waitingRoom=false;roomReady=true;showScreen('tableScreen');render();await playStartSequence(game.deal_started_at);startPolling();msg('صندلی‌های خالی با ربات تکمیل شدند.');}catch(e){$('roomMessage').textContent=e.message;}};
 $('startHumans').onclick=async()=>{try{const data=await parse(await api(`/api/rooms/${code}/start`,{}));game=data.game;me=data.you;waitingRoom=false;roomReady=true;showScreen('tableScreen');render();await playStartSequence(game.deal_started_at);startPolling();}catch(e){$('roomMessage').textContent=e.message;}};
-$('cancelRoom').onclick=()=>{stopPolling();showScreen('lobby');};
-$('resumeBtn').onclick=async()=>{try{$('resumeText').textContent='در حال بررسی بازی قبلی...';await joinRoom(startParam);$('resumeBox').classList.add('hidden');}catch(e){$('resumeText').textContent='این بازی قبلاً تمام شده است یا لینک آن معتبر نیست.';lobbyMsg(e.message);}};
+$('cancelRoom').onclick=goHome;
+$('resumeBtn').onclick=async()=>{try{$('resumeText').textContent='در حال بررسی بازی قبلی...';await joinRoom(startParam||localStorage.getItem('cactucLastRoom'));$('resumeBox').classList.add('hidden');}catch(e){$('resumeText').textContent='این بازی قبلاً تمام شده است یا لینک آن معتبر نیست.';lobbyMsg(e.message);}};
 async function checkRoom(){
   if(!code)return;
   try{
     const data=await parse(await fetch(`/api/rooms/${code}?init_data=${encodeURIComponent(initData)}`));
-    isHost=!!data.is_host;
-    $('roomStatus').textContent=`بازیکنان حاضر: ${data.count} از ۴`;
+    isHost=!!data.is_host;$('shareInvite').classList.toggle('hidden',!isHost);$('copyInvite').classList.toggle('hidden',!isHost);$('roomStatus').textContent=`بازیکنان حاضر: ${data.count} از ۴`;
     renderRoom(data.players||[]);
     $('startHumans').classList.toggle('hidden',!data.can_start_humans);
     $('fillBots').classList.toggle('hidden',!data.can_start_bots);
-    if(data.started){
-      stopPolling();
-      game=await parse(await fetch(`/api/games/${data.game_id}?init_data=${encodeURIComponent(initData)}&player_id=${encodeURIComponent(me)}`));
-      waitingRoom=false;showScreen('tableScreen');render();await playStartSequence(game.deal_started_at);startPolling();
-    }
+    if(data.started){stopPolling();game=await parse(await fetch(`/api/games/${data.game_id}?init_data=${encodeURIComponent(initData)}&player_id=${encodeURIComponent(me)}`));waitingRoom=false;showScreen('tableScreen');render();await playStartSequence(game.deal_started_at);startPolling();}
   }catch(e){$('roomMessage').textContent=e.message;}
 }
-function renderRoom(players){const list=$('roomPlayers');list.innerHTML='';for(let i=0;i<4;i++){const item=document.createElement('div');item.className='room-player';item.textContent=players[i]||'در انتظار بازیکن';list.appendChild(item);}}
+function renderRoom(players){
+  const list=$('roomPlayers');list.innerHTML='';
+  for(let i=0;i<4;i++){
+    const p=players[i];const item=document.createElement('div');item.className='room-player'+(p?.is_bot?' bot-seat':'')+(p?' occupied':'');
+    const avatar=document.createElement('span');avatar.className='room-seat-avatar';avatar.textContent=p?(p.is_bot?'♟':(Array.from(p.name||'؟')[0]||'؟')):'＋';
+    const info=document.createElement('span');info.className='room-seat-info';const name=document.createElement('b');name.textContent=p?(p.name||'بازیکن'):'در انتظار بازیکن';const status=document.createElement('small');status.textContent=p?(p.is_bot?'ربات':(p.is_host?'میزبان':'بازیکن حاضر')):'صندلی خالی';info.append(name,status);const num=document.createElement('em');num.textContent=`${i+1}`;item.append(num,avatar,info);list.appendChild(item);
+  }
+}
 function startPolling(){if(poller)clearInterval(poller);poller=setInterval(refresh,1200);}
 async function refresh(){if(!game)return;try{game=await parse(await fetch(`/api/games/${game.id}?init_data=${encodeURIComponent(initData)}&player_id=${encodeURIComponent(me)}`));render();}catch(e){if(e.message.includes('تمام شده')){msg('این بازی قبلاً تمام شده است.',true);stopPolling();}else if(!e.message.includes('پیدا نشد'))msg(e.message,true);}}
 $('start').onclick=async()=>{try{game=await parse(await api(`/api/start`,{game_id:game.id}));render();msg(game.phase==='passing'?'مرحله برداشتن کارت آغاز شد.':'آمادگی تو ثبت شد؛ منتظر دیگران بمان.');}catch(e){msg(e.message,true);}};
 $('endTurn').onclick=async()=>{try{game=await parse(await api('/api/end-turn',{game_id:game.id}));selected=[];render();msg('نوبتت تمام شد؛ نوبت بازیکن بعدی است.');}catch(e){msg(e.message,true);}};
-$('back').onclick=()=>{stopPolling();showScreen('lobby');};
+$('back').onclick=goHome;
+
+async function boot(){
+  setMenuTheme();
+  await loadProfile();
+  updateResumeButton();
+  pendingInvite=!!(startParam && localStorage.getItem('cactucLastRoom')!==startParam);
+  setTimeout(async()=>{
+    if(profileIsNew){openProfile();$('profileMessage').textContent='برای اولین ورود، نام نمایشی خودت را انتخاب کن.';}
+    else if(pendingInvite){pendingInvite=false;try{await joinRoom(startParam);}catch(e){showScreen('homeScreen');$('homeMessage').textContent=e.message;updateResumeButton();}}
+    else{showScreen('homeScreen');updateResumeButton();}
+  },6000);
+  fetch('/api/config').then(r=>r.json()).then(c=>{window.BOT_USERNAME=c.bot_username||'';}).catch(()=>{});
+}
+boot();
 
 function rank(card){return card.slice(0,-1);}function suit(card){return card.slice(-1);}
 function render(){
@@ -74,8 +125,8 @@ function render(){
   $('phaseLabel').textContent=game.phase==='pairing'?'جفت‌کردن کارت‌ها':game.phase==='passing'?'مرحله برداشتن':'پایان بازی';
   const turn=players.find(p=>p.id===game.turn_player_id),source=players.find(p=>p.id===game.source_player_id);
   $('turnbar').textContent=game.phase==='pairing'?'جفت‌های خودت را انتخاب کن':game.phase==='passing'?(turn?.id===me?(game.turn_has_drawn?'کارت را بررسی کن و نوبت را تمام کن':`نوبت تو؛ از ${source?.name||'نفر سمت چپ'} کارت انتخاب کن`):`نوبت ${turn?.name||'—'} است`):'بازی تمام شد';
-  $('start').classList.toggle('hidden',game.phase!=='pairing');$('start').textContent=self.ready?'آماده شدی؛ منتظر دیگران':'من جفت‌کردن را تمام کردم';$('start').disabled=!!self.ready;
-  $('endTurn').classList.toggle('hidden',game.phase!=='passing'||turn?.id!==me||!game.turn_has_drawn);
+  $('start').classList.toggle('hidden',game.phase!=='pairing');$('start').textContent=self.ready?'منتظر':'جفت کردم';$('start').disabled=!!self.ready;
+  $('endTurn').classList.toggle('hidden',game.phase!=='passing'||turn?.id!==me||!game.turn_has_drawn);$('endTurn').textContent='پایان نوبت';
   renderHand(self,source,turn);
   const pair=$('pairReveal');pair.innerHTML='';(game.last_pair||[]).forEach(card=>{const el=document.createElement('span');el.className='pair-card '+('♥♦'.includes(suit(card))?'red':'');el.textContent=card;pair.appendChild(el);});
   if(game.last_pair?.length)$('centerNotice').textContent=`جفت ${players.find(p=>p.id===game.pair_owner)?.name||''}`;else $('centerNotice').textContent='ماتکه دزدک';
