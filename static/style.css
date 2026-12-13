@@ -958,40 +958,42 @@ body[data-menu-theme] .home-screen:after{
 }
 
 
-/* SPLASH LOADING SNAKE: right-to-left curved travel, synchronized to 5s */
+/* Splash loading: curved progress stroke, revealed from right to left over 5 seconds */
 .splash-progress{
-  direction:ltr!important;
   position:relative!important;
   width:min(220px,58vw)!important;
-  height:20px!important;
-  overflow:visible!important;
+  height:30px!important;
+  overflow:hidden!important;
+  border-radius:0!important;
   background:transparent!important;
+}
+.splash-progress::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:100% 100%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 30'%3E%3Cpath d='M3 19 C52 2 161 29 217 10' fill='none' stroke='%23ffffff' stroke-opacity='.20' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .splash-progress span{
   position:absolute!important;
+  top:0!important;
+  right:0!important;
+  left:auto!important;
   display:block!important;
-  top:5px!important;
-  left:calc(100% - 46px)!important;
-  width:44px!important;
-  height:11px!important;
-  margin:0!important;
-  animation:splashSnakeRightToLeft 5s linear forwards,
-            splashSnakeWave 650ms ease-in-out infinite alternate!important;
+  width:0!important;
+  height:30px!important;
+  border-radius:0!important;
+  background-color:transparent!important;
+  background-repeat:no-repeat!important;
+  background-position:right center!important;
+  background-size:220px 30px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%2320df82'/%3E%3Cstop offset='1' stop-color='%23f2c46b'/%3E%3C/linearGradient%3E%3Cfilter id='glow'%3E%3CfeGaussianBlur stdDeviation='2.2' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M3 19 C52 2 161 29 217 10' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linecap='round' filter='url(%23glow)'/%3E%3C/svg%3E")!important;
+  box-shadow:none!important;
+  animation:curvedProgressFill 5s linear forwards!important;
 }
-.splash-progress span:before{
-  left:-4px!important;
-  right:auto!important;
-  top:-2px!important;
-}
-.splash-progress span:after{
-  animation:splashSnakeRay 900ms linear infinite!important;
-}
-@keyframes splashSnakeRightToLeft{
-  0%{left:calc(100% - 46px)}
-  100%{left:0}
-}
-@keyframes splashSnakeWave{
-  0%{transform:translateY(-2px) rotate(-8deg)}
-  50%{transform:translateY(2px) rotate(7deg)}
-  100%{transform:translateY(-1px) rotate(-6deg)}
+@keyframes curvedProgressFill{
+  from{width:0}
+  to{width:100%}
 }
