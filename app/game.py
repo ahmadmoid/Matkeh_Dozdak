@@ -53,7 +53,7 @@ class Game:
     loser_id: Optional[str] = None
     log: list[str] = field(default_factory=list)
     created_by: Optional[int] = None
-    theme: str = "green"
+    theme: str = "purple"
     card_theme: str = "classic"
     deal_started_at: float = 0.0
 
@@ -311,6 +311,6 @@ class Game:
             turn_has_drawn=d.get("turn_has_drawn", False), bot_due_at=d.get("bot_due_at", 0),
             winner_order=d.get("winner_order", []), loser_id=d.get("loser_id"),
             log=d.get("log", []), created_by=d.get("created_by"),
-            theme=d.get("theme", "green"), card_theme=d.get("card_theme", "classic"),
+            theme=d.get("theme", "purple"), card_theme=d.get("card_theme", "classic"),
             deal_started_at=d.get("deal_started_at", 0),
         )
