@@ -1576,3 +1576,106 @@ body[data-menu-theme] .home-screen:after{
     animation-play-state:running!important;
   }
 }
+
+
+/* === Player-ready controls beside every player name === */
+.table-screen .seat{
+  grid-template-columns:34px minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  column-gap:7px!important;
+}
+.table-screen .seat-title{
+  grid-column:2!important;
+  grid-row:1!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:4px!important;
+  min-width:0!important;
+  width:100%!important;
+}
+.table-screen .seat-name{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+}
+.table-screen .seat-ready{
+  flex:0 0 auto!important;
+  max-width:57px!important;
+  min-width:43px!important;
+  padding:3px 5px!important;
+  border:1px solid rgba(226,194,112,.78)!important;
+  border-radius:9px!important;
+  background:linear-gradient(135deg,rgba(45,28,67,.92),rgba(15,19,43,.94))!important;
+  color:#f5dfaa!important;
+  font-size:8px!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+  box-shadow:0 0 8px rgba(205,157,75,.15),inset 0 1px rgba(255,255,255,.12)!important;
+}
+.table-screen .seat-ready:disabled{opacity:.86!important;cursor:default!important}
+.table-screen .seat-ready.is-ready{
+  color:#d9c9ff!important;
+  border-color:rgba(177,142,239,.85)!important;
+  background:linear-gradient(135deg,rgba(70,39,91,.95),rgba(25,24,57,.96))!important;
+}
+.table-screen .seat-count{grid-column:2!important;grid-row:2!important}
+
+/* The ready action now lives beside each seat name; reclaim its old hand-column width. */
+.table-screen .hand-controls-row{
+  grid-template-columns:minmax(0,1fr)!important;
+}
+.table-screen .hand-controls-row>.action-row{display:none!important}
+.table-screen .hand{
+  width:100%!important;
+  justify-content:center!important;
+}
+.table-screen .card{
+  flex:1 1 0!important;
+  min-width:0!important;
+  max-width:58px!important;
+  margin-left:-4px!important;
+  background:linear-gradient(155deg,rgba(28,29,43,.98),rgba(5,7,17,.99))!important;
+  border:1px solid rgba(177,158,198,.72)!important;
+  color:#fff!important;
+  box-shadow:0 4px 11px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.12)!important;
+  position:relative!important;
+  overflow:hidden!important;
+}
+.table-screen .card:first-child{margin-left:0!important}
+.table-screen .card.red{color:#fff!important}
+.table-screen .card .card-rank{
+  position:relative!important;
+  z-index:2!important;
+  color:#fff!important;
+  align-self:flex-start!important;
+  font-weight:800!important;
+}
+.table-screen .card .card-cactus{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  z-index:1!important;
+  display:block!important;
+  font-family:system-ui,sans-serif!important;
+  font-size:clamp(15px,4vw,21px)!important;
+  line-height:1!important;
+  opacity:.92!important;
+  pointer-events:none!important;
+  filter:drop-shadow(0 0 4px rgba(92,218,151,.28))!important;
+}
+.table-screen .card .card-suit{
+  position:relative!important;
+  z-index:2!important;
+  align-self:center!important;
+  color:#fff!important;
+  font-size:clamp(14px,4vw,20px)!important;
+}
+.table-screen .card.dim{opacity:.42!important}
+.table-screen .card.selected{outline:2px solid #e5c67d!important}
+@media(max-width:390px){
+  .table-screen .seat-ready{min-width:39px!important;max-width:51px!important;padding:3px 4px!important;font-size:7px!important}
+  .table-screen .seat-name{font-size:9px!important}
+}
