@@ -781,3 +781,178 @@ body[data-menu-theme] .home-screen:after{
   45%{filter:saturate(1.3) brightness(1.08)}
   100%{filter:saturate(1.12) brightness(.94)}
 }
+
+
+/* =========================================================
+   MATKEH DOZDAK — SPLASH SCREEN VISUAL UPDATE ONLY
+   Keeps existing HTML, JavaScript, game logic and timing.
+   ========================================================= */
+
+/* Red + blue glass atmosphere, with subtle moving stars/cacti */
+.splash-screen{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(28,112,255,.34),transparent 42%),
+    radial-gradient(ellipse at 82% 32%,rgba(226,24,55,.34),transparent 44%),
+    radial-gradient(ellipse at 52% 82%,rgba(30,73,180,.24),transparent 48%),
+    linear-gradient(145deg,#090b20 0%,#260b22 48%,#07152b 100%)!important;
+}
+.splash-screen:before{
+  background:
+    radial-gradient(ellipse at 20% 18%,rgba(48,133,255,.24),transparent 43%),
+    radial-gradient(ellipse at 82% 62%,rgba(239,42,72,.22),transparent 46%),
+    radial-gradient(ellipse at 52% 100%,rgba(20,83,185,.2),transparent 48%)!important;
+  animation:splashGlassDrift 9s ease-in-out infinite alternate!important;
+  z-index:0;
+}
+.splash-screen:after{
+  content:"✦     🌵       ✧        ✦      🌵      ✧       ✦";
+  position:absolute;
+  inset:-8% -15%;
+  z-index:0;
+  pointer-events:none;
+  display:block;
+  padding:4vh 2vw;
+  color:rgba(180,213,255,.24);
+  font-size:clamp(17px,4vw,25px);
+  letter-spacing:clamp(18px,7vw,54px);
+  line-height:clamp(78px,15vh,132px);
+  white-space:normal;
+  text-shadow:0 0 14px rgba(77,148,255,.45),0 0 22px rgba(235,49,88,.24);
+  background-image:
+    radial-gradient(circle,rgba(255,255,255,.72) 0 1px,transparent 1.8px),
+    radial-gradient(circle,rgba(113,174,255,.72) 0 1px,transparent 2px),
+    radial-gradient(circle,rgba(255,125,150,.62) 0 1px,transparent 2px);
+  background-size:67px 83px,103px 119px,137px 151px;
+  background-position:0 0,31px 19px,57px 43px;
+  opacity:.24;
+  animation:splashStarsFloat 13s linear infinite,splashCactusTwinkle 3.8s ease-in-out infinite alternate;
+}
+.splash-screen>*{z-index:1}
+
+/* Existing cactus: slow, smooth left-right sway */
+.splash-cactus{
+  transform-origin:50% 58%;
+  animation:splashCactusSway 3.2s ease-in-out infinite!important;
+}
+
+/* Cards: gentle staggered floating, without changing their layout */
+.splash-card-fan i{
+  will-change:transform;
+}
+.splash-card-fan i:nth-child(1){animation:splashCardFloat1 2.8s ease-in-out infinite}
+.splash-card-fan i:nth-child(2){animation:splashCardFloat2 3.1s ease-in-out infinite}
+.splash-card-fan i:nth-child(3){animation:splashCardFloat3 2.6s ease-in-out infinite}
+.splash-card-fan i:nth-child(4){animation:splashCardFloat2 3s ease-in-out infinite reverse}
+.splash-card-fan i:nth-child(5){animation:splashCardFloat1 2.9s ease-in-out infinite reverse}
+
+/* Replace the progress line with a small, curved glass-green snake */
+.splash-progress{
+  height:18px!important;
+  background:transparent!important;
+  overflow:visible!important;
+  box-shadow:none!important;
+}
+.splash-progress span{
+  position:absolute!important;
+  top:4px!important;
+  left:-48px!important;
+  width:43px!important;
+  height:10px!important;
+  border:1px solid rgba(93,255,176,.8)!important;
+  border-radius:65% 42% 60% 38%!important;
+  background:linear-gradient(180deg,rgba(142,255,199,.92),rgba(0,105,64,.9) 48%,rgba(0,48,37,.96))!important;
+  box-shadow:
+    0 0 5px rgba(76,255,164,.95),
+    0 0 12px rgba(28,220,125,.72),
+    inset 0 1px 3px rgba(255,255,255,.8),
+    inset 0 -2px 4px rgba(0,25,17,.8)!important;
+  clip-path:polygon(0 35%,12% 8%,27% 27%,43% 4%,58% 28%,73% 8%,88% 31%,100% 45%,91% 78%,75% 61%,59% 90%,43% 63%,27% 91%,12% 65%);
+  transform-origin:center;
+  animation:splashSnakeTravel 6s linear forwards,splashSnakeSway .72s ease-in-out infinite alternate!important;
+}
+.splash-progress span:before{
+  content:"";
+  position:absolute;
+  right:-3px;
+  top:-3px;
+  width:12px;
+  height:12px;
+  border-radius:55% 48% 52% 45%;
+  border:1px solid rgba(158,255,207,.95);
+  background:radial-gradient(circle at 35% 30%,#d7ffe8 0 12%,#20d984 34%,#005b3d 78%);
+  box-shadow:0 0 7px #50ffad,0 0 13px #17c879;
+}
+.splash-progress span:after{
+  content:"";
+  position:absolute;
+  inset:3px 5px;
+  border-radius:50%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),rgba(133,255,198,.78),transparent);
+  filter:blur(1px);
+  animation:splashSnakeRay 1.1s linear infinite;
+}
+
+/* Change only the brand caption; the existing brand element remains */
+.splash-brand strong{
+  font-size:0!important;
+  letter-spacing:5px;
+}
+.splash-brand strong:after{
+  content:"ARSHIA · CACTUC";
+  display:block;
+  font-size:clamp(14px,4vw,20px);
+  letter-spacing:5px;
+  color:#e5c27b;
+  text-shadow:0 0 18px rgba(255,154,55,.75);
+}
+
+@keyframes splashGlassDrift{
+  0%{transform:translate3d(-2%,1%,0) scale(.98);filter:hue-rotate(-8deg);opacity:.65}
+  100%{transform:translate3d(2%,-1%,0) scale(1.06);filter:hue-rotate(12deg);opacity:1}
+}
+@keyframes splashStarsFloat{
+  0%{transform:translate3d(0,-2%,0);background-position:0 0,31px 19px,57px 43px}
+  100%{transform:translate3d(2%,8%,0);background-position:0 -180px,31px -145px,57px -210px}
+}
+@keyframes splashCactusTwinkle{
+  from{opacity:.14}
+  to{opacity:.31}
+}
+@keyframes splashCactusSway{
+  0%,100%{transform:translateY(-46%) rotate(-5deg) translateX(-3px)}
+  50%{transform:translateY(-46%) rotate(5deg) translateX(3px)}
+}
+@keyframes splashCardFloat1{
+  0%,100%{margin-top:0}
+  50%{margin-top:-7px}
+}
+@keyframes splashCardFloat2{
+  0%,100%{margin-top:0}
+  50%{margin-top:6px}
+}
+@keyframes splashCardFloat3{
+  0%,100%{margin-top:0}
+  50%{margin-top:-9px}
+}
+@keyframes splashSnakeTravel{
+  0%{left:-48px}
+  100%{left:calc(100% + 5px)}
+}
+@keyframes splashSnakeSway{
+  from{transform:translateY(-3px) rotate(-7deg)}
+  to{transform:translateY(3px) rotate(7deg)}
+}
+@keyframes splashSnakeRay{
+  from{transform:translateX(-18px);opacity:.25}
+  50%{opacity:1}
+  to{transform:translateX(18px);opacity:.25}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .splash-screen:before,.splash-screen:after,.splash-cactus,
+  .splash-card-fan i,.splash-progress span,.splash-progress span:after{
+    animation-duration:0.01ms!important;
+    animation-iteration-count:1!important;
+  }
+}
