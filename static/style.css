@@ -998,33 +998,134 @@ body[data-menu-theme] .home-screen:after{
   to{width:100%}
 }
 
+/* === CACTUC: coordinated glass theme for About, Settings, Profile and Lobby === */
+.utility-screen,
+.lobby-screen{
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(67,190,143,.22),transparent 42%),
+    radial-gradient(ellipse at 88% 88%,rgba(105,65,190,.28),transparent 46%),
+    linear-gradient(145deg,#090b12 0%,#17102a 48%,#071b19 100%) !important;
+  isolation:isolate;
+}
+.utility-screen:before,
+.lobby-screen:before{
+  background:
+    radial-gradient(ellipse at 18% 25%,rgba(33,206,150,.18),transparent 38%),
+    radial-gradient(ellipse at 82% 70%,rgba(117,72,205,.2),transparent 42%),
+    linear-gradient(120deg,rgba(15,35,39,.18),rgba(37,18,57,.2)) !important;
+  opacity:1 !important;
+  animation:caGlassAtmosphere 11s ease-in-out infinite alternate !important;
+}
+.utility-screen:after,
+.lobby-screen:after{
+  opacity:.42 !important;
+  background-image:
+    radial-gradient(circle,rgba(255,220,155,.72) 0 1px,transparent 2px),
+    radial-gradient(circle,rgba(173,151,255,.68) 0 1px,transparent 2px),
+    radial-gradient(circle,rgba(255,255,255,.45) 0 1px,transparent 2px) !important;
+  background-size:137px 163px,191px 211px,257px 239px !important;
+  animation:caGlassStars 18s linear infinite !important;
+}
+.utility-card,
+.lobby-card{
+  border:1px solid rgba(139,221,197,.48) !important;
+  background:
+    linear-gradient(135deg,rgba(24,77,68,.76),rgba(37,27,72,.78) 54%,rgba(8,45,42,.82)) !important;
+  box-shadow:0 18px 55px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.13) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  backdrop-filter:blur(18px) saturate(135%);
+}
+.utility-card h2,.lobby-card h1{color:#fff !important;text-shadow:0 2px 16px rgba(0,0,0,.28)}
+.utility-card p,.lobby-card p,.settings-note,.about-small{color:rgba(239,246,255,.78) !important}
+.utility-card label{color:#e9dcff !important}
+.utility-card input:not([type=file]),
+.lobby-card input:not([type=file]){
+  border-color:rgba(164,220,211,.62) !important;
+  background:rgba(7,15,23,.48) !important;
+  color:#fff !important;
+  box-shadow:inset 0 1px 8px rgba(0,0,0,.2);
+}
+.profile-preview{border-color:#c9b5ff !important;box-shadow:0 0 22px rgba(142,112,255,.28) !important}
+.about-owner{color:#f3d78c !important}
 
-/* Splash tagline replacement — only replaces the old loading line */
-.splash-tagline{
+/* One consistent red/black translucent glass treatment for controls. */
+.utility-screen button,
+.lobby-screen button{
   position:relative;
-  z-index:2;
-  display:inline-block;
-  margin-top:2px;
-  padding:8px 14px 10px;
-  max-width:92%;
-  direction:rtl;
-  text-align:center;
-  font-size:clamp(15px,4.2vw,19px);
-  font-weight:800;
-  letter-spacing:0;
-  line-height:1.7;
-  color:transparent;
-  background:linear-gradient(100deg,#ffe58a 4%,#fff2bd 32%,#8bcaff 68%,#ffe17b 96%);
-  -webkit-background-clip:text;
-  background-clip:text;
-  filter:drop-shadow(0 2px 9px rgba(82,155,255,.35)) drop-shadow(0 1px 8px rgba(255,211,91,.3));
-  transform-origin:50% 50%;
-  animation:splashTaglineBounce 1.35s ease-in-out infinite;
-  will-change:transform;
+  isolation:isolate;
+  overflow:hidden;
+  color:#fff !important;
+  border:1px solid rgba(255,190,198,.66) !important;
+  background:linear-gradient(115deg,rgba(105,20,39,.84),rgba(31,13,25,.9) 55%,rgba(111,25,48,.82)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 7px 20px rgba(0,0,0,.22) !important;
+  -webkit-backdrop-filter:blur(12px) saturate(135%);
+  backdrop-filter:blur(12px) saturate(135%);
+  transition:transform .2s ease,filter .2s ease,border-color .2s ease;
 }
-.splash-progress{display:none!important}
-@keyframes splashTaglineBounce{
-  0%,100%{transform:perspective(360px) rotateX(12deg) rotateZ(-1.5deg) translateY(0) scale(1)}
-  50%{transform:perspective(360px) rotateX(18deg) rotateZ(1.5deg) translateY(-5px) scale(1.025)}
+.utility-screen button:before,
+.lobby-screen button:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:-45%;
+  left:-70%;
+  width:34%;
+  height:190%;
+  transform:rotate(24deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),rgba(255,220,225,.24),transparent);
+  filter:blur(2px);
+  animation:caGlassLightPass 2.8s ease-in-out infinite;
+  pointer-events:none;
 }
-@media(prefers-reduced-motion:reduce){.splash-tagline{animation:none!important}}
+.utility-screen button:after,
+.lobby-screen button:after{
+  content:"✦　·　✧";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  padding-inline:12px;
+  color:rgba(255,231,205,.38);
+  font-size:10px;
+  letter-spacing:12px;
+  white-space:nowrap;
+  pointer-events:none;
+  animation:caGlassSparkle 3.6s ease-in-out infinite;
+}
+.utility-screen button>* ,
+.lobby-screen button>*{position:relative;z-index:1}
+.utility-screen button:active,
+.lobby-screen button:active{transform:scale(.985);filter:brightness(1.16)}
+.utility-screen .utility-back:before,
+.lobby-screen .textbtn:before{animation-delay:.45s}
+.utility-screen .ghostbtn:before,
+.lobby-screen .choice:nth-child(2):before{animation-delay:.9s}
+.utility-screen .goldbtn:before,
+.lobby-screen .goldbtn:before{animation-delay:1.35s}
+.utility-screen input[type=file]{color:#e9e2f4}
+
+@keyframes caGlassLightPass{
+  0%{left:-70%;opacity:0}
+  18%{opacity:.9}
+  65%{opacity:.75}
+  100%{left:140%;opacity:0}
+}
+@keyframes caGlassSparkle{
+  0%,100%{opacity:.2;transform:translateX(-3px)}
+  50%{opacity:.72;transform:translateX(5px)}
+}
+@keyframes caGlassAtmosphere{
+  from{filter:hue-rotate(-8deg);transform:scale(1)}
+  to{filter:hue-rotate(12deg);transform:scale(1.035)}
+}
+@keyframes caGlassStars{
+  from{background-position:0 0,40px 30px,80px 10px}
+  to{background-position:0 240px,40px 290px,80px 210px}
+}
+@media(prefers-reduced-motion:reduce){
+  .utility-screen:before,.utility-screen:after,.lobby-screen:before,.lobby-screen:after,
+  .utility-screen button:before,.utility-screen button:after,
+  .lobby-screen button:before,.lobby-screen button:after{animation:none!important}
+}
