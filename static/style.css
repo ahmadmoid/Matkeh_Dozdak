@@ -1713,3 +1713,52 @@ body[data-menu-theme] .home-screen:after{
 .table-screen .seat-right{
   right:55px!important;
 }
+
+
+/* === Final seat-side placement: left seat above, right seat below ===
+   Keep the top and bottom seat controls in their already-correct positions. */
+.table-screen .seat-left .seat-ready{
+  left:50%!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:calc(100% + 7px)!important;
+  transform:translateX(-50%)!important;
+}
+.table-screen .seat-right .seat-ready{
+  left:50%!important;
+  right:auto!important;
+  top:calc(100% + 7px)!important;
+  bottom:auto!important;
+  transform:translateX(-50%)!important;
+}
+/* Prevent side seat cards from being pushed out of the board. */
+.table-screen .seat-left,
+.table-screen .seat-right{overflow:visible!important}
+
+/* === Soft red + milky-white glass playing cards; black typography === */
+.table-screen .card{
+  background:linear-gradient(145deg,
+    rgba(255,255,255,.94) 0%,
+    rgba(255,238,241,.90) 43%,
+    rgba(244,112,139,.78) 100%)!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  color:#111018!important;
+  box-shadow:0 4px 12px rgba(7,5,18,.28),
+    inset 0 1px 2px rgba(255,255,255,.95),
+    inset 0 -1px 3px rgba(178,42,74,.14)!important;
+  backdrop-filter:blur(9px) saturate(135%)!important;
+  -webkit-backdrop-filter:blur(9px) saturate(135%)!important;
+}
+.table-screen .card.red{color:#111018!important}
+.table-screen .card .card-rank,
+.table-screen .card .card-suit{
+  color:#111018!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.62)!important;
+}
+.table-screen .card .card-cactus{
+  opacity:.96!important;
+  filter:drop-shadow(0 1px 2px rgba(255,255,255,.8))!important;
+}
+.table-screen .card.dim{
+  opacity:.54!important;
+}
