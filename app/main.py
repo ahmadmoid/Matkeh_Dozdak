@@ -1,5 +1,5 @@
 from __future__ import annotations
-import os, json, uuid, hmac, hashlib, time, sqlite3, urllib.parse
+import os, json, uuid, hmac, hashlib, time, sqlite3, urllib.parse, logging
 from pathlib import Path
 from typing import Optional
 import httpx
@@ -16,6 +16,7 @@ BOT_USERNAME=os.getenv('TELEGRAM_BOT_USERNAME','')
 WEBAPP_URL=os.getenv('WEBAPP_URL','')
 DEV_MODE=os.getenv('DEV_MODE','false').lower()=='true'
 app=FastAPI(title='Matake Dozdak Herati',version='1.0.0')
+logger = logging.getLogger('matake.telegram')
 app.mount('/static',StaticFiles(directory=str(BASE/'static')),name='static')
 
 def db():
@@ -92,9 +93,26 @@ class PairRequest(Auth): game_id:str; card_a:str; card_b:str
 class DrawRequest(Auth): game_id:str; card_index:int
 
 @app.on_event('startup')
-def startup():
+async def startup():
     db()
     cleanup_finished_records()
+    # Register Telegram webhook automatically on every service start/redeploy.
+    # This is required for Telegram /start and /help messages to reach the app.
+    if not BOT_TOKEN:
+        logger.error('Telegram webhook not registered: TELEGRAM_BOT_TOKEN is missing.')
+        return
+    if not WEBAPP_URL:
+        logger.error('Telegram webhook not registered: WEBAPP_URL is missing.')
+        return
+    webhook_url = WEBAPP_URL.rstrip('/') + '/api/telegram/webhook'
+    try:
+        result = await telegram('setWebhook', {'url': webhook_url})
+        if result and result.get('ok'):
+            logger.info('Telegram webhook registered successfully: %s', webhook_url)
+        else:
+            logger.error('Telegram webhook registration failed: %s', result)
+    except Exception:
+        logger.exception('Telegram webhook registration request failed.')
 
 @app.get('/',response_class=HTMLResponse)
 def home(): return (BASE/'static'/'index.html').read_text(encoding='utf-8')
