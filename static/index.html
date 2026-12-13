@@ -6,16 +6,52 @@
   <meta name="theme-color" content="#1a0d2b">
   <title>ماتکه دزدک هراتی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/static/style.css?v=5">
+  <link rel="stylesheet" href="/static/style.css?v=6">
 </head>
 <body>
-  <section id="lobby" class="screen lobby-screen">
-    <div class="brandline"><span class="brandmark">♛</span><div><b>ماتکه دزدک</b><small>بازی سنتی هراتی</small></div></div>
+  <section id="splashScreen" class="screen splash-screen">
+    <div class="splash-glow"></div>
+    <div class="splash-brand"><div class="splash-card-fan"><i>♣</i><i>♥</i><i>♠</i><i>♦</i><i>♣</i></div><div class="splash-spade">♠</div><div class="splash-cactus">🌵</div><strong>VIP · CACTUC</strong></div>
+    <h1>ماتکه دزدک</h1><p>بازی سنتی هراتی</p><div class="splash-progress"><span></span></div>
+  </section>
+
+  <section id="homeScreen" class="screen home-screen hidden">
+    <div class="menu-particles" aria-hidden="true"></div>
+    <header class="menu-brand"><div class="menu-emblem">♠</div><div><b>ماتکه دزدک</b><small>بازی سنتی هراتی</small></div></header>
+    <div class="menu-owner"><a href="https://t.me/Lanat_ba_to_lanati" target="_blank" rel="noopener">CACTUC · @Lanat_ba_to_lanati</a></div>
+    <div class="menu-actions">
+      <button id="menuStart" class="menu-game primary"><span class="menu-icon">♠</span><span><b>شروع بازی ماتکه دزدک</b><small>دعوت دوستان و ساخت میز بازی</small></span><em>ورود</em></button>
+      <button id="menuPractice" class="menu-game"><span class="menu-icon">♟</span><span><b>تمرین با ربات</b><small>بازی سریع با سه ربات</small></span><em>شروع</em></button>
+      <div class="menu-tools">
+        <button id="menuProfile"><span>👤</span><b>پروفایل</b></button>
+        <button id="menuSettings"><span>⚙️</span><b>تنظیمات</b></button>
+        <button id="menuAbout"><span>ⓘ</span><b>درباره</b></button>
+      </div>
+    </div>
+    <div id="homeResume" class="home-resume hidden"><button id="homeResumeBtn">↩ بازگشت به بازی قبلی</button></div>
+    <footer class="menu-footer">ساخته‌شده با احترام برای دوست‌داران بازی هراتی</footer>
+    <div id="homeMessage" class="message"></div>
+  </section>
+
+  <section id="profileScreen" class="screen utility-screen hidden">
+    <div class="utility-card"><button class="utility-back" data-gohome>بازگشت</button><div class="utility-mark">👤</div><h2>پروفایل بازیکن</h2><div class="profile-preview" id="profilePreview">ن</div><label for="profileName">نام نمایشی</label><input id="profileName" maxlength="24" placeholder="نام شما"><label class="upload-label" for="profilePhoto">تغییر تصویر پروفایل</label><input id="profilePhoto" type="file" accept="image/*"><button id="saveProfile" class="goldbtn full">ذخیره پروفایل</button><div id="profileMessage" class="message"></div></div>
+  </section>
+
+  <section id="settingsScreen" class="screen utility-screen hidden">
+    <div class="utility-card"><button class="utility-back" data-gohome>بازگشت</button><div class="utility-mark">⚙️</div><h2>تنظیمات</h2><p>ظاهر صفحه اصلی با هر ورود به‌صورت چرخشی تغییر می‌کند.</p><button id="changeMenuTheme" class="ghostbtn full">تغییر رنگ صفحه اصلی</button><button id="toggleMotion" class="ghostbtn full">حرکت پس‌زمینه: روشن</button><div class="settings-note">تنظیمات میز بازی از داخل خود تخته و توسط میزبان انجام می‌شود.</div></div>
+  </section>
+
+  <section id="aboutScreen" class="screen utility-screen hidden">
+    <div class="utility-card"><button class="utility-back" data-gohome>بازگشت</button><div class="utility-mark">♛</div><h2>درباره ماتکه دزدک</h2><p>یک بازی کارتی سنتی هراتی؛ چهار جایگاه، سه ماتکه و یک دزد.</p><a class="about-owner" href="https://t.me/Lanat_ba_to_lanati" target="_blank" rel="noopener">سازنده: @Lanat_ba_to_lanati</a><p class="about-small">نسخه CACTUC</p></div>
+  </section>
+
+  <section id="lobby" class="screen lobby-screen hidden">
+    <div class="brandline"><span class="brandmark">♛</span><div><b>ماتکه دزدک</b><small>ساخت میز بازی</small></div></div>
     <div class="lobby-card">
       <div class="eyebrow">HERATI CARD GAME</div>
-      <h1>میز بازی آماده است؟</h1>
+      <h1>چطور بازی می‌کنی؟</h1>
       <p>چهار جایگاه؛ با دوستان یا ربات‌های هوشمند.</p>
-      <label for="playerName">نام نمایشی</label>
+      <label id="playerNameLabel" for="playerName">نام نمایشی</label>
       <input id="playerName" maxlength="24" placeholder="نام شما" autocomplete="nickname">
       <div class="choices">
         <button class="choice active" data-mode="friends"><span>♧</span><b>بازی با دوستان</b><small>دعوت با لینک مستقیم</small></button>
@@ -24,23 +60,26 @@
       <button id="create" class="goldbtn">ساخت میز بازی</button>
       <div class="ruleline">۵۱ کارت <b>•</b> ۴ بازیکن <b>•</b> ۱ دزد</div>
       <div id="resumeBox" class="resume-box hidden"><p id="resumeText">یک بازی فعال برای بازگشت پیدا شد.</p><button id="resumeBtn" class="goldbtn">بازگشت به بازی قبلی</button></div>
+      <button class="textbtn" data-gohome>بازگشت به صفحه اصلی</button>
       <div id="lobbyMessage" class="message"></div>
     </div>
   </section>
 
-  <section id="roomPanel" class="screen hidden">
-    <div class="room-card">
-      <div class="brandmark">♛</div>
-      <h2>اتاق دعوت دوستان</h2>
-      <p id="roomStatus">در انتظار بازیکنان...</p>
-      <div id="roomPlayers" class="room-players"></div>
-      <button id="shareInvite" class="goldbtn">ارسال لینک دعوت در تلگرام</button>
-      <button id="startHumans" class="goldbtn full hidden">شروع بازی</button>
-      <button id="fillBots" class="goldbtn full hidden">شروع بازی با ربات‌ها</button>
-      <button id="copyInvite" class="ghostbtn full">کپی لینک دعوت</button>
-      <small class="room-hint">با بازکردن لینک، دوستت وارد همین اتاق می‌شود و روی صندلی منتظر میزبان می‌ماند.</small>
-      <button id="cancelRoom" class="textbtn">بازگشت</button>
-      <div id="roomMessage" class="message"></div>
+  <section id="roomPanel" class="screen hidden room-screen">
+    <div class="room-shell">
+      <header class="room-brand"><a href="https://t.me/Lanat_ba_to_lanati" target="_blank" rel="noopener">CACTUC · @Lanat_ba_to_lanati</a><span>اتاق دعوت دوستان</span></header>
+      <div class="room-card">
+        <div class="room-crown">♛</div><h2>صندلی بازیکنان</h2>
+        <p id="roomStatus">در انتظار بازیکنان...</p>
+        <button id="shareInvite" class="goldbtn full">دعوت دوستان از تلگرام</button>
+        <div id="roomPlayers" class="room-players"></div>
+        <button id="startHumans" class="goldbtn full hidden">شروع بازی با دوستان</button>
+        <button id="fillBots" class="goldbtn full hidden">شروع بازی و تکمیل صندلی‌ها با ربات</button>
+        <button id="copyInvite" class="ghostbtn full">کپی لینک دعوت</button>
+        <small class="room-hint">دوستان با لینک دعوت مستقیم وارد همین میز می‌شوند و صندلی خود را می‌گیرند.</small>
+        <button id="cancelRoom" class="textbtn">بازگشت به صفحه اصلی</button>
+        <div id="roomMessage" class="message"></div>
+      </div>
     </div>
   </section>
 
@@ -76,6 +115,6 @@
     <div id="message" class="message"></div>
   </section>
   <div id="introLayer" class="intro-layer hidden"><div class="intro-stars">✦　🌵　✧　✦　🌟　✧</div><div id="introText" class="intro-text">ماتکه دزدک</div><small>CACTUC</small></div>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>
