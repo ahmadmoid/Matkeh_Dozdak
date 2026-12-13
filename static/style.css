@@ -558,18 +558,26 @@ body.motion-off .menu-particles,body.motion-off .home-screen:before,body.motion-
 .splash-screen:after{content:"";position:absolute;top:7%;right:18%;width:2px;height:34%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 8px #d8ffe7);background:linear-gradient(180deg,transparent,#d8ffe7,#35ff9d,transparent);clip-path:polygon(48% 0,100% 0,58% 36%,100% 36%,18% 100%,42% 48%,0 48%);animation:softLightning 8s ease-in-out infinite}
 
 
-/* === CACTUC crimson glass home-menu theme (home screen only) === */
+/* === CACTUC emerald-violet glass home-menu theme (home screen only) === */
 .home-screen{
-  background:#090306!important;
+  background:#05070a!important;
   isolation:isolate;
 }
+/* Deep green-violet glass base with animated flame tongues flowing top-to-bottom. */
 body[data-menu-theme] .home-screen:after{
   background:
-    radial-gradient(ellipse at 50% 16%,#b51e2d55 0%,transparent 48%),
-    radial-gradient(ellipse at 12% 82%,#7b101e66 0%,transparent 42%),
-    radial-gradient(ellipse at 88% 70%,#bd302b38 0%,transparent 40%),
-    linear-gradient(155deg,#16070b 0%,#3b080f 42%,#170609 76%,#050305 100%)!important;
-  animation:homeFireGlow 7s ease-in-out infinite alternate;
+    radial-gradient(ellipse 17% 35% at 8% -8%,#a9ffcb70 0%,#35d99c38 34%,transparent 76%),
+    radial-gradient(ellipse 18% 38% at 28% -12%,#b49aff72 0%,#7548d63d 38%,transparent 78%),
+    radial-gradient(ellipse 16% 34% at 52% -10%,#a6ffd36b 0%,#27b98e35 40%,transparent 78%),
+    radial-gradient(ellipse 19% 39% at 76% -14%,#b49aff70 0%,#7048d43b 38%,transparent 78%),
+    radial-gradient(ellipse 17% 36% at 96% -9%,#a9ffcb68 0%,#35d99c36 38%,transparent 78%),
+    radial-gradient(ellipse at 50% 18%,#7445a94a 0%,transparent 52%),
+    radial-gradient(ellipse at 12% 82%,#087c5940 0%,transparent 46%),
+    radial-gradient(ellipse at 88% 70%,#5635a64a 0%,transparent 44%),
+    linear-gradient(155deg,#071c18 0%,#172044 43%,#102b25 76%,#070b13 100%)!important;
+  background-size:100% 190%,100% 190%,100% 190%,100% 190%,100% 190%,100% 100%,100% 100%,100% 100%,100% 100%!important;
+  background-repeat:repeat-y!important;
+  animation:homeFireFall 6.8s linear infinite,homeFireGlow 5s ease-in-out infinite alternate;
 }
 .home-screen:before{
   content:"🌵";
@@ -595,10 +603,28 @@ body[data-menu-theme] .home-screen:after{
   text-shadow:0 0 18px #6bbfff22;
 }
 .menu-emblem{
-  border-color:#e7bd6c!important;
-  color:#f5d36e!important;
-  background:linear-gradient(145deg,#240910,#080609)!important;
-  box-shadow:0 0 18px #e4a64a22!important;
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid #b9f5d6d9!important;
+  color:#f4f0ff!important;
+  background:linear-gradient(135deg,#20bd8cbb 0%,#345c9bcc 48%,#7650c8c9 100%)!important;
+  box-shadow:inset 0 1px 2px #ffffff75,inset 0 -8px 16px #11152d44,0 0 18px #7f6ce633!important;
+}
+.menu-emblem:after{
+  content:"";
+  position:absolute;
+  z-index:3;
+  top:-45%;
+  left:-48%;
+  width:27%;
+  height:190%;
+  pointer-events:none;
+  opacity:0;
+  transform:rotate(24deg);
+  background:linear-gradient(90deg,transparent,#ffffff28 25%,#ffffffed 50%,#ffffff48 72%,transparent);
+  filter:blur(1px);
+  animation:buttonLightArrow 2.8s ease-in-out infinite;
 }
 .menu-owner a{
   color:#f0c5c8!important;
@@ -613,13 +639,13 @@ body[data-menu-theme] .home-screen:after{
   isolation:isolate;
   overflow:hidden;
   color:#fff!important;
-  border:1px solid #ff9da5b8!important;
-  background:linear-gradient(135deg,#c52b3bd9 0%,#8d1425ed 48%,#bd2635dc 100%)!important;
+  border:1px solid #b9f5d6d9!important;
+  background:linear-gradient(135deg,#20bd8cce 0%,#315f9bd9 48%,#7650c8d9 100%)!important;
   box-shadow:
-    inset 0 1px 1px #ffffff55,
-    inset 0 -8px 18px #3b050b44,
+    inset 0 1px 2px #ffffff70,
+    inset 0 -9px 18px #11152d42,
     0 5px 18px #0007!important;
-  text-shadow:0 1px 3px #35040a99;
+  text-shadow:0 1px 3px #10152b99;
 }
 .home-screen .menu-game b,
 .home-screen .menu-game small,
@@ -637,9 +663,9 @@ body[data-menu-theme] .home-screen:after{
 }
 .home-screen .menu-icon{
   color:#fff!important;
-  background:#5b0c18aa!important;
-  border-color:#ffffff80!important;
-  box-shadow:inset 0 1px #ffffff44!important;
+  background:linear-gradient(135deg,#1eb888cc,#6650b9dd)!important;
+  border-color:#d8ffedb8!important;
+  box-shadow:inset 0 1px 2px #ffffff66,0 0 12px #65dcb633!important;
 }
 .home-screen .menu-game:before,
 .home-screen .menu-tools button:before,
@@ -680,10 +706,14 @@ body[data-menu-theme] .home-screen:after{
   58%{left:118%;opacity:.75}
   68%,100%{left:118%;opacity:0}
 }
+@keyframes homeFireFall{
+  0%{background-position:0% -95%,0% -75%,0% -105%,0% -82%,0% -98%,0 0,0 0,0 0,0 0;filter:saturate(1.05)}
+  100%{background-position:0% 105%,0% 125%,0% 95%,0% 118%,0% 102%,0 0,0 0,0 0,0 0;filter:saturate(1.35)}
+}
 @keyframes homeFireGlow{
-  0%{filter:saturate(.9) brightness(.88)}
-  50%{filter:saturate(1.18) brightness(1.06)}
-  100%{filter:saturate(1.05) brightness(.94)}
+  0%{filter:saturate(.95) brightness(.88)}
+  50%{filter:saturate(1.2) brightness(1.08)}
+  100%{filter:saturate(1.08) brightness(.96)}
 }
 @keyframes cactusBreath{
   0%,100%{opacity:.035;transform:translate(-50%,-50%) scale(.96)}
@@ -694,5 +724,6 @@ body[data-menu-theme] .home-screen:after{
   body[data-menu-theme] .home-screen:after,
   .home-screen .menu-game:before,
   .home-screen .menu-tools button:before,
-  .home-screen .home-resume button:before{animation:none!important}
+  .home-screen .home-resume button:before,
+  .menu-emblem:after{animation:none!important}
 }
