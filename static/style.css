@@ -1492,3 +1492,52 @@ body[data-menu-theme] .home-screen:after{
   50%{filter:saturate(165%) brightness(1.12)}
   100%{filter:saturate(140%) brightness(1.02)}
 }
+
+
+/* === FINAL USER-REQUESTED BOARD BACKGROUND: match reference screenshot #2 ===
+   Only the felt background and its subtle star texture are styled here.
+   Existing cards, seats, header, deck, controls and game logic are untouched. */
+.table-screen #board.board{
+  background-color:#11152f!important;
+  background-image:
+    radial-gradient(ellipse at 14% 34%,rgba(22,75,145,.42) 0%,rgba(22,75,145,.16) 38%,transparent 72%),
+    radial-gradient(ellipse at 86% 30%,rgba(88,38,105,.38) 0%,rgba(88,38,105,.15) 42%,transparent 74%),
+    linear-gradient(115deg,#0b1b35 0%,#11152f 46%,#21152f 100%)!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+  animation:matkehReferenceGlow 12s ease-in-out infinite alternate!important;
+  animation-play-state:running!important;
+  isolation:isolate!important;
+}
+.table-screen #board.board:before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  pointer-events:none!important;
+  opacity:.58!important;
+  background-image:
+    radial-gradient(circle,rgba(231,239,255,.88) 0 1.25px,transparent 2.5px),
+    radial-gradient(circle,rgba(122,177,255,.82) 0 1.15px,transparent 2.4px),
+    radial-gradient(circle,rgba(218,160,231,.58) 0 1px,transparent 2.3px)!important;
+  background-repeat:repeat,repeat,repeat!important;
+  background-size:101px 119px,173px 197px,229px 241px!important;
+  background-position:0 0,47px 31px,91px 67px!important;
+  animation:matkehReferenceStars 18s linear infinite!important;
+  animation-play-state:running!important;
+}
+.table-screen #board.board:after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+}
+@keyframes matkehReferenceStars{
+  0%{background-position:0 0,47px 31px,91px 67px;opacity:.48}
+  50%{background-position:34px -45px,-18px -52px,123px -61px;opacity:.78}
+  100%{background-position:68px -90px,-83px -104px,155px -122px;opacity:.52}
+}
+@keyframes matkehReferenceGlow{
+  0%{filter:saturate(96%) brightness(.96)}
+  100%{filter:saturate(112%) brightness(1.04)}
+}
