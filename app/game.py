@@ -30,8 +30,6 @@ class Player:
     ready: bool = False
     online: bool = True
     last_seen: float = field(default_factory=time.time)
-    username: Optional[str] = None
-    photo_url: Optional[str] = None
 
 
 @dataclass
@@ -55,6 +53,9 @@ class Game:
     loser_id: Optional[str] = None
     log: list[str] = field(default_factory=list)
     created_by: Optional[int] = None
+    theme: str = "green"
+    card_theme: str = "classic"
+    deal_started_at: float = 0.0
 
     @staticmethod
     def new(game_id: str, players: list[tuple], created_by=None) -> "Game":
@@ -62,9 +63,7 @@ class Game:
             raise ValueError("بازی دقیقاً چهار بازیکن می‌خواهد.")
         seats = [Player(*p[:2], is_bot=(p[2] if len(p) > 2 else False),
                         telegram_id=(p[3] if len(p) > 3 else None),
-                        ready=(p[2] if len(p) > 2 else False),
-                        username=(p[4] if len(p) > 4 else None),
-                        photo_url=(p[5] if len(p) > 5 else None)) for p in players]
+                        ready=(p[2] if len(p) > 2 else False)) for p in players]
         deck = make_deck()
         # Randomize the starting seat: the 12-card hand is not tied to one player.
         deal_start = randrange(4)
@@ -72,7 +71,7 @@ class Game:
             seats[(deal_start + i) % 4].hand.append(card)
         # With 51 cards dealt round-robin, the seat immediately before deal_start gets 12.
         start = (deal_start + 3) % 4
-        game = Game(game_id, seats, start_index=start, turn=start, created_by=created_by)
+        game = Game(game_id, seats, start_index=start, turn=start, created_by=created_by, deal_started_at=time.time())
         game.log.append(f"۵۱ کارت به‌صورت شانسی تقسیم شد؛ {seats[start].name} با ۱۲ کارت شروع می‌کند.")
         return game
 
@@ -274,7 +273,7 @@ class Game:
         players = []
         for p in self.players:
             players.append({"id": p.id, "name": p.name, "card_count": len(p.hand),
-                "eliminated": p.eliminated, "is_bot": p.is_bot, "ready": p.ready, "username": p.username, "photo_url": p.photo_url,
+                "eliminated": p.eliminated, "is_bot": p.is_bot, "ready": p.ready,
                 "online": p.online if not p.is_bot else True,
                 "hand": p.hand if p.id == viewer_id else None, "is_you": p.id == viewer_id})
         private = self.private_card if viewer_id in self.private_viewers and now < self.private_until else None
@@ -284,8 +283,9 @@ class Game:
             "players": players, "last_pair": shown_pair, "pair_owner": self.pair_owner if shown_pair else None,
             "last_action": self.last_action if now < self.action_until else {},
             "private_card": private, "turn_has_drawn": self.turn_has_drawn,
-            "winner_order": self.winner_order, "loser_id": self.loser_id,
-            "dealer_id": self.players[self.start_index].id, "log": self.log[-20:]}
+            "winner_order": self.winner_order, "loser_id": self.loser_id, "log": self.log[-20:],
+            "theme": self.theme, "card_theme": self.card_theme, "deal_started_at": self.deal_started_at,
+            "created_by": self.created_by}
 
     def to_dict(self) -> dict:
         return {"id": self.id, "players": [asdict(p) for p in self.players], "phase": self.phase,
@@ -295,13 +295,22 @@ class Game:
             "private_viewers": self.private_viewers, "private_until": self.private_until,
             "turn_has_drawn": self.turn_has_drawn, "bot_due_at": self.bot_due_at,
             "winner_order": self.winner_order, "loser_id": self.loser_id, "log": self.log,
-            "created_by": self.created_by}
+            "created_by": self.created_by, "theme": self.theme, "card_theme": self.card_theme,
+            "deal_started_at": self.deal_started_at}
 
     @staticmethod
     def from_dict(d: dict) -> "Game":
         players = [Player(**{**p, "online": p.get("online", True), "last_seen": p.get("last_seen", time.time())}) for p in d["players"]]
-        return Game(d["id"], players, d.get("phase", "pairing"), d.get("turn", 0),
-            d.get("start_index", 0), d.get("last_pair", []), d.get("pair_owner"), d.get("pair_until", 0),
-            d.get("last_action", {}), d.get("action_until", 0), d.get("private_card"),
-            d.get("private_viewers", []), d.get("private_until", 0), d.get("turn_has_drawn", False),
-            d.get("bot_due_at", 0), d.get("winner_order", []), d.get("loser_id"), d.get("log", []), d.get("created_by"))
+        return Game(
+            id=d["id"], players=players, phase=d.get("phase", "pairing"),
+            turn=d.get("turn", 0), start_index=d.get("start_index", 0),
+            last_pair=d.get("last_pair", []), pair_owner=d.get("pair_owner"),
+            pair_until=d.get("pair_until", 0), last_action=d.get("last_action", {}),
+            action_until=d.get("action_until", 0), private_card=d.get("private_card"),
+            private_viewers=d.get("private_viewers", []), private_until=d.get("private_until", 0),
+            turn_has_drawn=d.get("turn_has_drawn", False), bot_due_at=d.get("bot_due_at", 0),
+            winner_order=d.get("winner_order", []), loser_id=d.get("loser_id"),
+            log=d.get("log", []), created_by=d.get("created_by"),
+            theme=d.get("theme", "green"), card_theme=d.get("card_theme", "classic"),
+            deal_started_at=d.get("deal_started_at", 0),
+        )
