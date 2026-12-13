@@ -727,3 +727,57 @@ body[data-menu-theme] .home-screen:after{
   .home-screen .home-resume button:before,
   .menu-emblem:after{animation:none!important}
 }
+
+
+/* === HOME BACKGROUND ONLY: ruby-red / black glass with falling live flames === */
+.home-screen{
+  background:#080204!important;
+}
+body[data-menu-theme] .home-screen:after{
+  background:
+    linear-gradient(180deg,#160307 0%,#39080e 34%,#1b0509 72%,#070204 100%),
+    radial-gradient(ellipse 20% 46% at 9% -18%,#fff0a8 0%,#ff9b32 12%,#f13b19 34%,transparent 74%),
+    radial-gradient(ellipse 18% 42% at 29% -22%,#ffe5a0 0%,#ff7a24 13%,#d91e18 36%,transparent 76%),
+    radial-gradient(ellipse 21% 48% at 51% -16%,#fff0b0 0%,#ff8b2c 12%,#ed3218 35%,transparent 75%),
+    radial-gradient(ellipse 18% 43% at 73% -24%,#ffe7a2 0%,#ff7927 14%,#d91b19 36%,transparent 76%),
+    radial-gradient(ellipse 20% 47% at 94% -17%,#fff0a8 0%,#ff9630 13%,#e42b19 35%,transparent 76%),
+    radial-gradient(ellipse at 50% 55%,#a20c1833 0%,transparent 66%)!important;
+  background-size:
+    100% 100%,
+    22% 185%,
+    21% 190%,
+    24% 180%,
+    21% 190%,
+    22% 185%,
+    100% 100%!important;
+  background-position:
+    0 0,
+    0 -105%,
+    0 -125%,
+    0 -95%,
+    0 -118%,
+    0 -108%,
+    0 0!important;
+  background-repeat:
+    no-repeat,
+    repeat-y,
+    repeat-y,
+    repeat-y,
+    repeat-y,
+    repeat-y,
+    no-repeat!important;
+  animation:homeRedFireFall 5.8s linear infinite,homeRedFireFlicker 2.6s ease-in-out infinite alternate!important;
+}
+@keyframes homeRedFireFall{
+  0%{
+    background-position:0 0,0 -105%,0 -125%,0 -95%,0 -118%,0 -108%,0 0;
+  }
+  100%{
+    background-position:0 0,0 105%,0 125%,0 95%,0 118%,0 108%,0 0;
+  }
+}
+@keyframes homeRedFireFlicker{
+  0%{filter:saturate(1.05) brightness(.88)}
+  45%{filter:saturate(1.3) brightness(1.08)}
+  100%{filter:saturate(1.12) brightness(.94)}
+}
