@@ -30,6 +30,7 @@ def db():
     c.execute('CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, state TEXT NOT NULL, updated REAL NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, game_id TEXT NOT NULL, host_id INTEGER, seats TEXT NOT NULL, created REAL NOT NULL)')
     c.execute("CREATE TABLE IF NOT EXISTS profiles (telegram_id INTEGER PRIMARY KEY, display_name TEXT NOT NULL, avatar_data TEXT NOT NULL DEFAULT '', updated REAL NOT NULL)")
+    c.execute("CREATE TABLE IF NOT EXISTS player_sessions (telegram_id INTEGER PRIMARY KEY, game_id TEXT NOT NULL, player_id TEXT NOT NULL, room_code TEXT NOT NULL DEFAULT '', updated REAL NOT NULL)")
     c.commit()
     return c
 
@@ -81,6 +82,15 @@ def get_room(code: str):
     with db() as c:
         row = c.execute('SELECT * FROM rooms WHERE code=?', (code.upper(),)).fetchone()
     return dict(row) if row else None
+
+
+def save_player_session(telegram_id: int, game_id: str, player_id: str, room_code: str = ''):
+    # One pointer per Telegram user: only the latest game can be resumed.
+    with db() as c:
+        c.execute('INSERT INTO player_sessions(telegram_id,game_id,player_id,room_code,updated) VALUES(?,?,?,?,?) '
+                  'ON CONFLICT(telegram_id) DO UPDATE SET game_id=excluded.game_id, player_id=excluded.player_id, '
+                  'room_code=excluded.room_code, updated=excluded.updated',
+                  (telegram_id, game_id, player_id, room_code.upper(), time.time()))
 
 
 def validate_init_data(init_data: str):
@@ -262,6 +272,7 @@ def create_game(req: CreateGame):
         game.phase = 'waiting'
         save_game(game)
         save_room(code, gid, uid, seats)
+    save_player_session(uid, gid, host_id, code if req.mode == 'friends' else '')
     username = BOT_USERNAME.lstrip('@')
     invite = f'https://t.me/{username}?start={code}' if username else None
     return {'game': game.public_state(host_id), 'you': host_id, 'code': code,
@@ -287,7 +298,9 @@ def join(req: JoinGame):
             game.reclaim(uid)
             game.mark_seen(pid)
             save_game(game)
+            save_player_session(uid, gid, pid, req.code)
             return {'game': game.public_state(pid), 'you': pid, 'code': req.code, 'waiting': False, 'game_id': gid}
+        save_player_session(uid, gid, pid, req.code)
         return {'waiting': True, 'code': req.code, 'players': [s['name'] for s in seats], 'you': pid, 'game_id': gid}
     if game.phase != 'waiting':
         raise HTTPException(409, 'بازی شروع شده و جای خالی جدید ندارد.')
@@ -299,6 +312,7 @@ def join(req: JoinGame):
     newseat = {'id': f'tg{uid}', 'name': name[:24], 'telegram_id': uid, 'is_bot': False, 'is_host': False}
     seats.append(newseat)
     save_room(req.code, gid, room['host_id'], seats)
+    save_player_session(uid, gid, newseat['id'], req.code)
     return {'waiting': True, 'code': req.code, 'players': [s['name'] for s in seats], 'you': newseat['id'], 'game_id': gid}
 
 
@@ -365,6 +379,31 @@ def fill_room_bots(code: str, req: Auth):
     save_game(game)
     save_room(code, room['game_id'], room['host_id'], seats)
     return {'game': game.public_state(f"tg{u['id']}"), 'you': f"tg{u['id']}", 'game_id': game.id}
+
+
+@app.post('/api/resume')
+def resume_previous_game(req: Auth):
+    u = validate_init_data(req.init_data)
+    uid = int(u['id'])
+    with db() as c:
+        session = c.execute('SELECT game_id,player_id,room_code FROM player_sessions WHERE telegram_id=?', (uid,)).fetchone()
+    if not session:
+        raise HTTPException(404, 'بازی قبلی برای ادامه پیدا نشد.')
+    gid, pid, room_code = session['game_id'], session['player_id'], session['room_code'] or ''
+    game = load_game(gid)
+    if not game or game.phase == 'finished':
+        raise HTTPException(410, 'بازی قبلی تمام شده است و دیگر امکان ادامه آن وجود ندارد.')
+    try:
+        game.player(pid)
+    except ValueError:
+        raise HTTPException(410, 'بازی قبلی دیگر قابل ادامه نیست.')
+    game.mark_seen(pid)
+    save_game(game)
+    if game.phase == 'waiting':
+        if not room_code or not get_room(room_code):
+            raise HTTPException(410, 'اتاق بازی قبلی دیگر فعال نیست.')
+        return {'waiting': True, 'code': room_code, 'you': pid, 'game_id': gid}
+    return {'waiting': False, 'code': room_code, 'you': pid, 'game': game.public_state(pid), 'game_id': gid}
 
 
 @app.post('/api/restart')
