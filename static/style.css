@@ -999,54 +999,32 @@ body[data-menu-theme] .home-screen:after{
 }
 
 
-/* FINAL FIX: reveal the curved loading stroke from RIGHT to LEFT in 5 seconds.
-   Keep the existing splash markup and all other visuals untouched. */
-.splash-progress{
-  position:relative!important;
-  width:min(220px,58vw)!important;
-  height:30px!important;
-  overflow:visible!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
+/* Splash tagline replacement — only replaces the old loading line */
+.splash-tagline{
+  position:relative;
+  z-index:2;
+  display:inline-block;
+  margin-top:2px;
+  padding:8px 14px 10px;
+  max-width:92%;
+  direction:rtl;
+  text-align:center;
+  font-size:clamp(15px,4.2vw,19px);
+  font-weight:800;
+  letter-spacing:0;
+  line-height:1.7;
+  color:transparent;
+  background:linear-gradient(100deg,#ffe58a 4%,#fff2bd 32%,#8bcaff 68%,#ffe17b 96%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  filter:drop-shadow(0 2px 9px rgba(82,155,255,.35)) drop-shadow(0 1px 8px rgba(255,211,91,.3));
+  transform-origin:50% 50%;
+  animation:splashTaglineBounce 1.35s ease-in-out infinite;
+  will-change:transform;
 }
-.splash-progress::before{
-  content:"";
-  position:absolute!important;
-  inset:0!important;
-  display:block!important;
-  background-repeat:no-repeat!important;
-  background-position:center!important;
-  background-size:100% 100%!important;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 30'%3E%3Cpath d='M3 19 C52 2 161 29 217 10' fill='none' stroke='%23ffffff' stroke-opacity='.24' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")!important;
+.splash-progress{display:none!important}
+@keyframes splashTaglineBounce{
+  0%,100%{transform:perspective(360px) rotateX(12deg) rotateZ(-1.5deg) translateY(0) scale(1)}
+  50%{transform:perspective(360px) rotateX(18deg) rotateZ(1.5deg) translateY(-5px) scale(1.025)}
 }
-.splash-progress span{
-  position:absolute!important;
-  inset:0!important;
-  display:block!important;
-  width:100%!important;
-  height:30px!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background-color:transparent!important;
-  background-repeat:no-repeat!important;
-  background-position:center!important;
-  background-size:100% 100%!important;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2320df82'/%3E%3Cstop offset='1' stop-color='%23f2c46b'/%3E%3C/linearGradient%3E%3Cfilter id='glow'%3E%3CfeGaussianBlur stdDeviation='1.8' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M3 19 C52 2 161 29 217 10' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linecap='round' filter='url(%23glow)'/%3E%3C/svg%3E")!important;
-  box-shadow:none!important;
-  clip-path:inset(0 0 0 100%)!important;
-  animation:matkehCurveReveal 5s linear forwards!important;
-  will-change:clip-path;
-}
-.splash-progress span::before,
-.splash-progress span::after{
-  content:none!important;
-  display:none!important;
-}
-@keyframes matkehCurveReveal{
-  from{clip-path:inset(0 0 0 100%)}
-  to{clip-path:inset(0 0 0 0)}
-}
+@media(prefers-reduced-motion:reduce){.splash-tagline{animation:none!important}}
