@@ -1330,7 +1330,7 @@ body[data-menu-theme] .home-screen:after{
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 120'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2395f5c0'/%3E%3Cstop offset='.48' stop-color='%2324b879'/%3E%3Cstop offset='1' stop-color='%230d684f'/%3E%3C/linearGradient%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='3' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg fill='url(%23c)' stroke='%23a7ffd0' stroke-opacity='.55' stroke-width='1.4' filter='url(%23g)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M39 108V29c0-8 5-14 11-14s11 6 11 14v24h8V42c0-6 4-10 9-10s9 4 9 10v24c0 7-5 12-12 12H61v30z'/%3E%3Cpath d='M39 58H27c-7 0-12-5-12-12V34c0-6 4-10 9-10s9 4 9 10v7h6z'/%3E%3C/g%3E%3C/svg%3E");
   background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat,repeat,no-repeat!important;
   background-size:100% 100%,100% 100%,100% 100%,113px 137px,157px 181px,211px 197px,54px 72px!important;
-  background-position:0 0,0 0,0 0,12px 8px,48px 31px,91px 57px,calc(50% + 108px) calc(50% + 12px)!important;
+  background-position:0 0,0 0,0 0,12px 8px,48px 31px,91px 57px,calc(50% + 108px) calc(50% + 12px);
   animation:matkehBlueRedFelt 15s ease-in-out infinite alternate!important;
 }
 .table-screen #board.board:before{
@@ -1346,14 +1346,18 @@ body[data-menu-theme] .home-screen:after{
 }
 @keyframes matkehBlueRedFelt{
   0%{
-    background-position:0 0,0 0,0 0,12px 8px,48px 31px,91px 57px,calc(50% + 108px) calc(50% + 12px);
-    filter:saturate(1.04) brightness(.98);
+    background-position:0 0,0 0,0 0,12px 8px,48px 31px,91px 57px,calc(50% + 112px) calc(50% + 58px);
+  }
+  50%{
+    background-position:0 0,0 0,0 0,-8px -58px,68px -66px,60px -48px,50% 50%;
   }
   100%{
-    background-position:0 0,0 0,0 0,-22px -125px,88px -150px,35px -140px,calc(50% - 104px) calc(50% - 8px);
-    filter:saturate(1.22) brightness(1.06);
+    background-position:0 0,0 0,0 0,-34px -132px,92px -158px,24px -148px,calc(50% - 112px) calc(50% - 58px);
   }
 }
-@media(prefers-reduced-motion:reduce){
-  .table-screen #board.board{animation:none!important}
+/* The table atmosphere is intentionally animated on mobile as well. */
+.table-screen #board.board{
+  animation:matkehBlueRedFelt 9s ease-in-out infinite alternate!important;
+  animation-play-state:running!important;
+  will-change:background-position;
 }
