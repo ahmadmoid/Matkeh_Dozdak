@@ -1541,3 +1541,38 @@ body[data-menu-theme] .home-screen:after{
   0%{filter:saturate(96%) brightness(.96)}
   100%{filter:saturate(112%) brightness(1.04)}
 }
+
+
+/* === STAR MOTION ONLY: independent vertical floating animation ===
+   Keeps the current navy/purple felt colors and all game layout untouched. */
+.table-screen #board.board:before{
+  top:-18%!important;
+  bottom:-18%!important;
+  inset-inline:0!important;
+  height:auto!important;
+  background-position:0 0,47px 31px,91px 67px!important;
+  transform:translate3d(0,0,0)!important;
+  will-change:transform,opacity!important;
+  animation:matkehStarsFloatOnly 4.8s ease-in-out infinite alternate!important;
+  animation-play-state:running!important;
+}
+@keyframes matkehStarsFloatOnly{
+  0%{
+    transform:translate3d(0,-28px,0)!important;
+    opacity:.48!important;
+  }
+  50%{
+    transform:translate3d(0,0,0)!important;
+    opacity:.82!important;
+  }
+  100%{
+    transform:translate3d(0,28px,0)!important;
+    opacity:.58!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .table-screen #board.board:before{
+    animation:matkehStarsFloatOnly 4.8s ease-in-out infinite alternate!important;
+    animation-play-state:running!important;
+  }
+}
