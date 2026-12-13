@@ -1361,3 +1361,56 @@ body[data-menu-theme] .home-screen:after{
   animation-play-state:running!important;
   will-change:background-position;
 }
+
+
+/* === FINAL FIX: visible, continuously animated blue/red glass stars on the felt ===
+   Presentation-only. No game DOM, card, seat, or control positions are changed. */
+.table-screen #board.board{
+  background-color:#07112d!important;
+  background-image:
+    radial-gradient(ellipse at 12% 16%,rgba(18,105,235,.58) 0%,rgba(18,105,235,.18) 34%,transparent 62%),
+    radial-gradient(ellipse at 88% 23%,rgba(220,28,83,.54) 0%,rgba(220,28,83,.16) 38%,transparent 66%),
+    radial-gradient(ellipse at 52% 92%,rgba(32,72,164,.40) 0%,transparent 58%),
+    radial-gradient(circle,rgba(255,255,255,.98) 0 1.35px,transparent 2.8px),
+    radial-gradient(circle,rgba(255,112,157,.96) 0 1.25px,transparent 2.8px),
+    radial-gradient(circle,rgba(112,190,255,.98) 0 1.35px,transparent 2.9px),
+    radial-gradient(circle,rgba(255,226,242,.78) 0 .8px,transparent 2.2px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 120'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23b8ffd8'/%3E%3Cstop offset='.48' stop-color='%2326c987'/%3E%3Cstop offset='1' stop-color='%23085b49'/%3E%3C/linearGradient%3E%3Cfilter id='g'%3E%3CfeGaussianBlur stdDeviation='3' result='b'/%3E%3CfeMerge%3E%3CfeMergeNode in='b'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg fill='url(%23c)' stroke='%23c7ffe3' stroke-opacity='.8' stroke-width='1.6' filter='url(%23g)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M39 108V29c0-8 5-14 11-14s11 6 11 14v24h8V42c0-6 4-10 9-10s9 4 9 10v24c0 7-5 12-12 12H61v30z'/%3E%3Cpath d='M39 58H27c-7 0-12-5-12-12V34c0-6 4-10 9-10s9 4 9 10v7h6z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat,repeat,repeat,no-repeat!important;
+  background-size:100% 100%,100% 100%,100% 100%,101px 119px,139px 163px,181px 197px,233px 227px,48px 64px!important;
+  background-position:0 0,0 0,0 0,0 0,37px 23px,83px 51px,19px 79px,calc(50% + 105px) calc(50% + 8px)!important;
+  animation:matkehLiveBlueRedStars 7.5s linear infinite!important;
+  animation-play-state:running!important;
+  will-change:background-position,filter;
+  -webkit-backdrop-filter:blur(1px) saturate(145%);
+  backdrop-filter:blur(1px) saturate(145%);
+}
+.table-screen #board.board:before{
+  content:""!important;
+  opacity:.42!important;
+  background:
+    radial-gradient(ellipse at 50% 48%,transparent 26%,rgba(3,7,25,.35) 100%),
+    linear-gradient(125deg,rgba(60,145,255,.10),transparent 38%,rgba(255,48,105,.12))!important;
+  background-size:100% 100%!important;
+  animation:matkehFeltGlow 6s ease-in-out infinite alternate!important;
+  pointer-events:none!important;
+}
+@keyframes matkehLiveBlueRedStars{
+  0%{background-position:0 0,0 0,0 0,0 0,37px 23px,83px 51px,19px 79px,calc(50% + 105px) calc(50% + 8px);filter:saturate(125%) brightness(.96)}
+  50%{background-position:0 0,0 0,0 0,-51px -64px,112px -71px,21px -103px,-74px -42px,calc(50% - 35px) calc(50% - 35px);filter:saturate(155%) brightness(1.12)}
+  100%{background-position:0 0,0 0,0 0,-112px -128px,187px -163px,-51px -207px,-167px -163px,calc(50% - 105px) calc(50% - 8px);filter:saturate(135%) brightness(1.02)}
+}
+@keyframes matkehFeltGlow{
+  0%{opacity:.28;filter:hue-rotate(-8deg)}
+  100%{opacity:.58;filter:hue-rotate(12deg)}
+}
+/* Keep the requested animation active on the game felt even when the device
+   has the global reduced-motion preference enabled. */
+@media(prefers-reduced-motion:reduce){
+  .table-screen #board.board,
+  .table-screen #board.board:before{
+    animation-duration:7.5s!important;
+    animation-iteration-count:infinite!important;
+    animation-play-state:running!important;
+  }
+}
