@@ -29,6 +29,7 @@ def db():
     c.execute('PRAGMA busy_timeout=30000')
     c.execute('CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, state TEXT NOT NULL, updated REAL NOT NULL)')
     c.execute('CREATE TABLE IF NOT EXISTS rooms (code TEXT PRIMARY KEY, game_id TEXT NOT NULL, host_id INTEGER, seats TEXT NOT NULL, created REAL NOT NULL)')
+    c.execute("CREATE TABLE IF NOT EXISTS profiles (telegram_id INTEGER PRIMARY KEY, display_name TEXT NOT NULL, avatar_data TEXT NOT NULL DEFAULT '', updated REAL NOT NULL)")
     c.commit()
     return c
 
@@ -122,6 +123,11 @@ class CreateGame(Auth):
     mode: str = 'bots'
 
 
+class ProfileUpdate(Auth):
+    display_name: str = Field(min_length=1, max_length=24)
+    avatar_data: str = Field(default='', max_length=900000)
+
+
 class JoinGame(Auth):
     code: str
 
@@ -193,14 +199,52 @@ def config():
 @app.post('/api/auth')
 def auth(req: Auth):
     u = validate_init_data(req.init_data)
-    return {'user': {'id': u['id'], 'name': (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username', 'بازیکن')}}
+    uid = int(u['id'])
+    fallback = (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username', 'بازیکن')
+    with db() as c:
+        row = c.execute('SELECT display_name, avatar_data FROM profiles WHERE telegram_id=?', (uid,)).fetchone()
+        if not row:
+            c.execute('INSERT OR IGNORE INTO profiles VALUES(?,?,?,?)', (uid, fallback[:24], '', time.time()))
+            name, avatar = fallback[:24], ''
+        else:
+            name, avatar = row['display_name'], row['avatar_data']
+    return {'user': {'id': uid, 'name': name, 'avatar_data': avatar, 'is_new': not bool(row)}}
+
+
+@app.get('/api/profile')
+def get_profile(init_data: str):
+    u = validate_init_data(init_data)
+    uid = int(u['id'])
+    fallback = (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username', 'بازیکن')
+    with db() as c:
+        row = c.execute('SELECT display_name, avatar_data FROM profiles WHERE telegram_id=?', (uid,)).fetchone()
+        if not row:
+            return {'display_name': fallback[:24], 'avatar_data': '', 'is_new': True}
+    return {'display_name': row['display_name'], 'avatar_data': row['avatar_data'], 'is_new': False}
+
+
+@app.post('/api/profile')
+def update_profile(req: ProfileUpdate):
+    u = validate_init_data(req.init_data)
+    uid = int(u['id'])
+    name = req.display_name.strip()
+    if not name:
+        raise HTTPException(400, 'نام نمایشی نمی‌تواند خالی باشد.')
+    avatar = req.avatar_data or ''
+    if avatar and not avatar.startswith('data:image/'):
+        raise HTTPException(400, 'تصویر پروفایل معتبر نیست.')
+    with db() as c:
+        c.execute('INSERT INTO profiles(telegram_id,display_name,avatar_data,updated) VALUES(?,?,?,?) ON CONFLICT(telegram_id) DO UPDATE SET display_name=excluded.display_name, avatar_data=excluded.avatar_data, updated=excluded.updated', (uid, name[:24], avatar, time.time()))
+    return {'ok': True, 'display_name': name[:24], 'avatar_data': avatar}
 
 
 @app.post('/api/games')
 def create_game(req: CreateGame):
     u = validate_init_data(req.init_data)
     uid = int(u['id'])
-    name = (req.player_name.strip() or u.get('first_name') or 'بازیکن')[:24]
+    with db() as c:
+        saved = c.execute('SELECT display_name FROM profiles WHERE telegram_id=?', (uid,)).fetchone()
+    name = ((saved['display_name'] if saved else '') or req.player_name.strip() or u.get('first_name') or 'بازیکن')[:24]
     if req.mode not in ('friends', 'bots'):
         raise HTTPException(400, 'حالت بازی نامعتبر است.')
     gid = uuid.uuid4().hex[:10]
@@ -211,7 +255,7 @@ def create_game(req: CreateGame):
         game = Game.new(gid, seats, uid)
         save_game(game)
     else:
-        seats = [{'id': host_id, 'name': name, 'telegram_id': uid, 'is_bot': False}]
+        seats = [{'id': host_id, 'name': name, 'telegram_id': uid, 'is_bot': False, 'is_host': True}]
         # Waiting room state is persisted. Hands are dealt again once the host starts with friends/bots.
         placeholders = [(host_id, name, False, uid), ('waiting1', 'جای خالی', False), ('waiting2', 'جای خالی', False), ('waiting3', 'جای خالی', False)]
         game = Game.new(gid, placeholders, uid)
@@ -249,8 +293,10 @@ def join(req: JoinGame):
         raise HTTPException(409, 'بازی شروع شده و جای خالی جدید ندارد.')
     if len(seats) >= 4:
         raise HTTPException(409, 'ظرفیت میز تکمیل است.')
-    name = (u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username') or 'بازیکن'
-    newseat = {'id': f'tg{uid}', 'name': name[:24], 'telegram_id': uid, 'is_bot': False}
+    with db() as c:
+        profile = c.execute('SELECT display_name FROM profiles WHERE telegram_id=?', (uid,)).fetchone()
+    name = (profile['display_name'] if profile else ((u.get('first_name', '') + ' ' + u.get('last_name', '')).strip() or u.get('username') or 'بازیکن'))
+    newseat = {'id': f'tg{uid}', 'name': name[:24], 'telegram_id': uid, 'is_bot': False, 'is_host': False}
     seats.append(newseat)
     save_room(req.code, gid, room['host_id'], seats)
     return {'waiting': True, 'code': req.code, 'players': [s['name'] for s in seats], 'you': newseat['id'], 'game_id': gid}
@@ -268,10 +314,11 @@ def room_status(code: str, init_data: str):
         raise HTTPException(410, 'این بازی قبلاً تمام شده است.')
     started = game.phase != 'waiting'
     is_host = int(room['host_id'] or 0) == int(u['id'])
-    return {'code': code.upper(), 'players': [s['name'] for s in seats], 'count': len(seats),
+    public_seats = [{'name': seat.get('name', 'بازیکن'), 'is_bot': bool(seat.get('is_bot')), 'is_host': int(seat.get('telegram_id') or 0) == int(room['host_id'] or 0)} for seat in seats]
+    return {'code': code.upper(), 'players': public_seats, 'count': len(seats),
             'ready': len(seats) == 4, 'started': started, 'is_host': is_host,
             'can_start_humans': is_host and len(seats) == 4 and not started,
-            'can_start_bots': is_host and len(seats) == 2 and not started,
+            'can_start_bots': is_host and 1 <= len(seats) < 4 and not started,
             'game_id': room['game_id'], 'you': f"tg{u['id']}"}
 
 
@@ -304,13 +351,15 @@ def fill_room_bots(code: str, req: Auth):
     if int(room['host_id'] or 0) != int(u['id']):
         raise HTTPException(403, 'فقط میزبان می‌تواند بازی را شروع کند.')
     seats = json.loads(room['seats'])
-    if len(seats) != 2:
-        raise HTTPException(400, 'برای شروع با دو ربات، دقیقاً دو بازیکن واقعی لازم است.')
+    if not 1 <= len(seats) < 4:
+        raise HTTPException(400, 'برای پرکردن صندلی‌ها با ربات، دست‌کم یک بازیکن واقعی و یک صندلی خالی لازم است.')
     old = load_game(room['game_id'])
     if not old or old.phase != 'waiting':
         raise HTTPException(409, 'بازی قبلاً شروع شده است.')
-    for n in (1, 2):
-        seats.append({'id': f'bot{n}', 'name': f'ربات {n}', 'telegram_id': None, 'is_bot': True})
+    next_bot = 1
+    while len(seats) < 4:
+        seats.append({'id': f'bot{next_bot}', 'name': f'ربات {next_bot}', 'telegram_id': None, 'is_bot': True})
+        next_bot += 1
     roster = [(s['id'], s['name'], s['is_bot'], s.get('telegram_id')) for s in seats]
     game = Game.new(room['game_id'], roster, int(u['id']))
     save_game(game)
