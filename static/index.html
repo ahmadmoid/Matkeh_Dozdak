@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1a0d2b">
   <title>ماتکه دزدک هراتی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/static/style.css?v=7">
+  <link rel="stylesheet" href="/static/style.css?v=8">
 </head>
 <body>
   <section id="splashScreen" class="screen splash-screen">
@@ -46,7 +46,7 @@
   </section>
 
   <section id="lobby" class="screen lobby-screen hidden">
-    <div class="brandline"><span class="brandmark">♛</span><div><b>ماتکه دزدک 🌵</b><small>ساخت میز بازی</small></div></div>
+    <div class="brandline"><span class="brandmark">♛</span><div><b>ماتکه دزدک</b><small>ساخت میز بازی</small></div></div>
     <div class="lobby-card">
       <div class="eyebrow">HERATI CARD GAME</div>
       <h1>چطور بازی می‌کنی؟</h1>
@@ -93,7 +93,7 @@
       <div class="seat seat-bottom" id="seat-0"><span class="avatar">♟</span><b class="seat-name">شما</b><small class="seat-count">—</small><span class="seat-status"></span></div>
       <div class="cactuc-watermark"><strong>CACTUC</strong><small>@Lanat_ba_to_lanati</small></div>
       <div class="center-table">
-        <div class="deck-stack"><span>♛</span><small>CACTUC</small></div>
+        <div class="deck-stack"><span>♛</span><small>دسته کارت</small></div>
         <div id="pairReveal" class="pair-reveal" aria-live="polite"></div>
         <div id="centerNotice" class="center-notice">ماتکه دزدک</div>
         <div id="dealLayer" class="deal-layer"></div>
@@ -114,7 +114,13 @@
     <div id="results" class="results hidden"><h2>نتیجه بازی</h2><div id="resultPlayers" class="result-players"></div><div class="result-actions"><button id="shareBot" class="ghostbtn">اشتراک‌گذاری ربات</button><button id="creatorLink" class="ghostbtn">سازنده ربات</button><button id="restartGame" class="goldbtn">شروع مجدد</button></div></div>
     <div id="message" class="message"></div>
   </section>
-  <div id="introLayer" class="intro-layer hidden"><div class="intro-stars">✦　🌵　✧　✦　🌟　✧</div><div id="introText" class="intro-text">ماتکه دزدک</div><small>CACTUC</small></div>
-  <script src="/static/app.js?v=6"></script>
+  <div id="introLayer" class="intro-layer hidden" aria-live="polite">
+    <div class="intro-lightfield" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="intro-stars" aria-hidden="true">✦　🌟　✧　🌵　✦　✧　🌟</div>
+    <div id="introText" class="intro-text">به ماتکه دزدک خوش آمدید<br><span>آماده یک رقابت دوستانه باشید!</span></div>
+    <div class="intro-countdown hidden" id="introCountdown">۳</div>
+    <small class="intro-brand">CACTUC</small>
+  </div>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>
