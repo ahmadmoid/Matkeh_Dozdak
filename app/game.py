@@ -30,6 +30,8 @@ class Player:
     ready: bool = False
     online: bool = True
     last_seen: float = field(default_factory=time.time)
+    username: Optional[str] = None
+    photo_url: Optional[str] = None
 
 
 @dataclass
@@ -60,7 +62,9 @@ class Game:
             raise ValueError("بازی دقیقاً چهار بازیکن می‌خواهد.")
         seats = [Player(*p[:2], is_bot=(p[2] if len(p) > 2 else False),
                         telegram_id=(p[3] if len(p) > 3 else None),
-                        ready=(p[2] if len(p) > 2 else False)) for p in players]
+                        ready=(p[2] if len(p) > 2 else False),
+                        username=(p[4] if len(p) > 4 else None),
+                        photo_url=(p[5] if len(p) > 5 else None)) for p in players]
         deck = make_deck()
         # Randomize the starting seat: the 12-card hand is not tied to one player.
         deal_start = randrange(4)
@@ -270,7 +274,7 @@ class Game:
         players = []
         for p in self.players:
             players.append({"id": p.id, "name": p.name, "card_count": len(p.hand),
-                "eliminated": p.eliminated, "is_bot": p.is_bot, "ready": p.ready,
+                "eliminated": p.eliminated, "is_bot": p.is_bot, "ready": p.ready, "username": p.username, "photo_url": p.photo_url,
                 "online": p.online if not p.is_bot else True,
                 "hand": p.hand if p.id == viewer_id else None, "is_you": p.id == viewer_id})
         private = self.private_card if viewer_id in self.private_viewers and now < self.private_until else None
@@ -280,7 +284,8 @@ class Game:
             "players": players, "last_pair": shown_pair, "pair_owner": self.pair_owner if shown_pair else None,
             "last_action": self.last_action if now < self.action_until else {},
             "private_card": private, "turn_has_drawn": self.turn_has_drawn,
-            "winner_order": self.winner_order, "loser_id": self.loser_id, "log": self.log[-20:]}
+            "winner_order": self.winner_order, "loser_id": self.loser_id,
+            "dealer_id": self.players[self.start_index].id, "log": self.log[-20:]}
 
     def to_dict(self) -> dict:
         return {"id": self.id, "players": [asdict(p) for p in self.players], "phase": self.phase,
