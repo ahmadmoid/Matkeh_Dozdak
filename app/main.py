@@ -454,6 +454,8 @@ def state(gid: str, init_data: str, player_id: Optional[str] = None):
     except ValueError:
         raise HTTPException(403, 'تو عضو این میز نیستی.')
     game.mark_seen(pid)
+    # Resolve automatic skips/bot pairing turns before publishing the current state.
+    game.advance_pairing()
     # Advance at most one bot turn per request; the engine enforces a visible pause.
     game.bot_turn()
     save_game(game)
@@ -487,9 +489,10 @@ def start(req: GameRequest):
     except ValueError:
         raise HTTPException(403, 'تو عضو این میز نیستی.')
     if game.phase == 'pairing':
-        player.ready = True
-        if all(p.ready or p.is_bot or p.eliminated for p in game.players):
-            game.finish_pairing()
+        try:
+            game.mark_pairing_ready(pid)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
     save_game(game)
     return game.public_state(pid)
 
