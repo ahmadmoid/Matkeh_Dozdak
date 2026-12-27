@@ -1769,3 +1769,9 @@ body[data-menu-theme] .home-screen:after{
 .table-screen .seat-right{
   right:0!important;
 }
+/* Separate game selector: keep the original Matkeh Dozdak screen styling intact. */
+#homeScreen .menu-brand b{max-width:250px;line-height:1.35}
+#homeScreen .hokm-menu{border-color:#d7b56d88;background:linear-gradient(115deg,#332044,#1b142a);}
+#homeScreen .hokm-menu .menu-icon{color:#f1cf8c}
+.matkeh-submenu .menu-game{width:100%;margin:8px 0}
+.matkeh-submenu .home-resume{margin-top:8px}
