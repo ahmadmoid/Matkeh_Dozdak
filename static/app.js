@@ -10,7 +10,7 @@ async function parse(response){const data=await response.json();if(!response.ok)
 function msg(text, error=false){$('message').textContent=text||'';$('message').classList.toggle('error',error);}
 function lobbyMsg(text){$('lobbyMessage').textContent=text||'';}
 function stopPolling(){if(poller)clearInterval(poller);if(roomPoller)clearInterval(roomPoller);poller=roomPoller=null;}
-const screenIds=['splashScreen','homeScreen','profileScreen','settingsScreen','aboutScreen','lobby','roomPanel','tableScreen'];
+const screenIds=['splashScreen','homeScreen','matkehMenuScreen','profileScreen','settingsScreen','aboutScreen','lobby','roomPanel','tableScreen'];
 function showScreen(id){screenIds.forEach(x=>$(x)?.classList.toggle('hidden',x!==id));}
 function goHome(){stopPolling();showScreen('homeScreen');updateResumeButton();}
 function setMenuTheme(){menuThemeIndex=(Number(localStorage.getItem('cactucMenuTheme')||0)+1)%3;localStorage.setItem('cactucMenuTheme',String(menuThemeIndex));document.body.dataset.menuTheme=['violet','inferno','emerald'][menuThemeIndex];}
@@ -34,6 +34,8 @@ async function saveProfile(){
 $('profilePhoto').addEventListener('change',()=>{const file=$('profilePhoto').files?.[0];if(!file)return;if(!file.type.startsWith('image/')){$('profileMessage').textContent='یک تصویر معتبر انتخاب کن.';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');const size=256;canvas.width=size;canvas.height=size;const scale=Math.max(size/img.width,size/img.height);const w=img.width*scale,h=img.height*scale;canvas.getContext('2d').drawImage(img,(size-w)/2,(size-h)/2,w,h);profileAvatar=canvas.toDataURL('image/jpeg',.78);renderProfilePreview();};img.src=reader.result;};reader.readAsDataURL(file);});
 $('saveProfile').onclick=saveProfile;
 document.querySelectorAll('[data-gohome]').forEach(b=>b.onclick=goHome);
+$('openMatkehMenu').onclick=()=>showScreen('matkehMenuScreen');
+$('openHokm').onclick=()=>{location.href='/hokm';};
 $('menuStart').onclick=()=>{showScreen('lobby');};
 $('menuPractice').onclick=()=>createGame('bots');
 $('menuProfile').onclick=openProfile;
@@ -119,6 +121,7 @@ async function boot(){
   setMenuTheme();
   await loadProfile();
   updateResumeButton();
+  if(startParam.startsWith('hokm_')){location.href='/hokm?code='+encodeURIComponent(startParam.slice(5));return;}
   pendingInvite=!!(startParam && localStorage.getItem('cactucLastRoom')!==startParam);
   setTimeout(async()=>{
     if(profileIsNew){openProfile();$('profileMessage').textContent='برای اولین ورود، نام نمایشی خودت را انتخاب کن.';}
