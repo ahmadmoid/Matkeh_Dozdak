@@ -106,7 +106,8 @@ class Game:
 
     def remove_pair(self, pid: str, a: str, b: str) -> None:
         p = self.player(pid)
-        allowed = self.phase == "pairing" or (self.phase == "passing" and self.players[self.turn].id == pid and self.turn_has_drawn)
+        allowed = ((self.phase == "pairing" and self.players[self.turn].id == pid and not p.ready)
+                   or (self.phase == "passing" and self.players[self.turn].id == pid and self.turn_has_drawn))
         if not allowed:
             raise ValueError("اکنون نوبت جفت‌کردن تو نیست.")
         if p.eliminated or a == b or a not in p.hand or b not in p.hand or rank(a) != rank(b):
@@ -117,19 +118,67 @@ class Game:
         self._eliminate_empty()
         self._finish_if_last()
 
+    def advance_pairing(self) -> None:
+        """Advance automatic seats and bots during the repeated, turn-based opening pair phase."""
+        if self.phase != "pairing":
+            return
+        # Skip empty/no-pair seats and let bots clear all pairs on their own turn.
+        for _ in range(12):
+            if all(p.ready or p.eliminated for p in self.players):
+                remaining_pairs = any(self.pairs(p) for p in self.players if not p.eliminated)
+                if not remaining_pairs:
+                    self.finish_pairing()
+                    return
+                # A new pairing round is needed only if a player still has pairs.
+                for p in self.players:
+                    if not p.eliminated:
+                        p.ready = False
+                self.turn = self.start_index
+                continue
+
+            actor = self.players[self.turn]
+            if actor.eliminated or not actor.hand or not self.pairs(actor):
+                actor.ready = True
+                self.turn = self._next_seat(self.turn)
+                continue
+            if actor.is_bot:
+                for a, b in self.pairs(actor):
+                    if a in actor.hand and b in actor.hand:
+                        actor.hand.remove(a)
+                        actor.hand.remove(b)
+                        self._show_pair(actor, a, b)
+                actor.ready = True
+                self._eliminate_empty()
+                self._finish_if_last()
+                if self.phase != "finished":
+                    self.turn = self._next_seat(self.turn)
+                continue
+            # A human with pairs must make them and press "جفت کردم".
+            return
+
+    def _next_seat(self, idx: int) -> int:
+        for step in range(1, 5):
+            j = (idx + step) % 4
+            if not self.players[j].eliminated and not self.players[j].ready:
+                return j
+        return idx
+
+    def mark_pairing_ready(self, pid: str) -> None:
+        if self.phase != "pairing" or self.players[self.turn].id != pid:
+            raise ValueError("هنوز نوبت جفت‌کردن تو نیست.")
+        player = self.player(pid)
+        if player.ready or player.eliminated:
+            raise ValueError("نوبت تو قبلاً ثبت شده است.")
+        player.ready = True
+        self.turn = self._next_seat(self.turn)
+        self.advance_pairing()
+
     def finish_pairing(self) -> None:
         if self.phase != "pairing":
             return
-        # Bots visibly remove their initial pairs; human players choose their own.
-        for p in self.players:
-            if p.is_bot:
-                for a, b in self.pairs(p):
-                    if a in p.hand and b in p.hand:
-                        p.hand.remove(a); p.hand.remove(b)
-                        self._show_pair(p, a, b)
         self._eliminate_empty()
         self.turn = self.start_index
-        if self.players[self.turn].eliminated:
+        if self.players[self.turn].eliminated or not self.players[self.turn].hand:
             self.turn = self._next_active(self.turn)
         self.phase = "passing"
         self.turn_has_drawn = False
@@ -278,7 +327,7 @@ class Game:
                 "hand": p.hand if p.id == viewer_id else None, "is_you": p.id == viewer_id})
         private = self.private_card if viewer_id in self.private_viewers and now < self.private_until else None
         return {"id": self.id, "phase": self.phase,
-            "turn_player_id": self.players[self.turn].id if self.phase == "passing" else None,
+            "turn_player_id": self.players[self.turn].id if self.phase in ("pairing", "passing") else None,
             "source_player_id": self.players[left].id if left is not None else None,
             "players": players, "last_pair": shown_pair, "pair_owner": self.pair_owner if shown_pair else None,
             "last_action": self.last_action if now < self.action_until else {},
