@@ -15,7 +15,7 @@ BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN', '')
 BOT_USERNAME = os.getenv('TELEGRAM_BOT_USERNAME', '')
 WEBAPP_URL = os.getenv('WEBAPP_URL', '')
 DEV_MODE = os.getenv('DEV_MODE', 'false').lower() == 'true'
-app = FastAPI(title='Matake Dozdak Herati', version='1.1.0')
+app = FastAPI(title='Matake Dozdak Herati', version='1.2.0')
 logger = logging.getLogger('matake.telegram')
 app.mount('/static', StaticFiles(directory=str(BASE / 'static')), name='static')
 
@@ -196,9 +196,14 @@ def home():
     return (BASE / 'static' / 'index.html').read_text(encoding='utf-8')
 
 
+@app.get('/hokm', response_class=HTMLResponse)
+def hokm_page():
+    return (BASE / 'static' / 'hokm.html').read_text(encoding='utf-8')
+
+
 @app.get('/health')
 def health():
-    return {'status': 'ok', 'app': 'matake-dozdak', 'version': '1.1.0'}
+    return {'status': 'ok', 'app': 'matake-dozdak', 'version': '1.2.0'}
 
 
 @app.get('/api/config')
@@ -572,9 +577,9 @@ async def webhook(request: Request):
         url = WEBAPP_URL
         if payload and url:
             url += ('?startapp=' + urllib.parse.quote(payload))
-        buttons = {'inline_keyboard': [[{'text': '🎴 ورود به ماتکه دزدک', 'web_app': {'url': url}}]]} if url else None
+        buttons = {'inline_keyboard': [[{'text': '🎴 ورود به بازی‌های CACTUC', 'web_app': {'url': url}}]]} if url else None
         await telegram('sendMessage', {'chat_id': chat,
-            'text': 'به بازی ماتکه دزدک هراتی خوش آمدی!\nچهار بازیکن، سه ماتکه و یک دزد.',
+            'text': 'به بازی‌های CACTUC خوش آمدی!\nماتکه دزدک و حکم (فیسکوت) آماده بازی هستند.',
             'reply_markup': buttons} if buttons else {'chat_id': chat, 'text': 'آدرس Mini App هنوز تنظیم نشده است.'})
     elif text.startswith('/help'):
         await telegram('sendMessage', {'chat_id': chat, 'text': 'برای بازی، دکمه ورود به Mini App را بزن. می‌توانی با دوستان یا ربات‌ها بازی کنی.'})
@@ -588,3 +593,136 @@ async def set_webhook(request: Request):
         raise HTTPException(403, 'Forbidden')
     base = str(request.base_url).rstrip('/')
     return await telegram('setWebhook', {'url': base + '/api/telegram/webhook'})
+
+# Independent Hokm (Fiskoot) game service. Existing Matkeh Dozdak routes and storage remain unchanged.
+from app import hokm as hokm_engine
+
+class HokmCreate(Auth):
+    mode: str = 'bots'
+
+class HokmJoin(Auth):
+    code: str
+
+class HokmAction(Auth):
+    game_id: str
+    card: str = ''
+    trump: str = ''
+
+
+def hokm_db():
+    with db() as c:
+        c.execute('CREATE TABLE IF NOT EXISTS hokm_games (id TEXT PRIMARY KEY, state TEXT NOT NULL, updated REAL NOT NULL)')
+        c.execute('CREATE TABLE IF NOT EXISTS hokm_rooms (code TEXT PRIMARY KEY, game_id TEXT NOT NULL, seats TEXT NOT NULL, host_id INTEGER, created REAL NOT NULL)')
+        c.execute('CREATE TABLE IF NOT EXISTS hokm_sessions (telegram_id INTEGER PRIMARY KEY, game_id TEXT NOT NULL, player_index INTEGER NOT NULL, room_code TEXT NOT NULL DEFAULT \'\', updated REAL NOT NULL)')
+
+def hokm_save(g):
+    hokm_db()
+    with db() as c:c.execute('INSERT OR REPLACE INTO hokm_games VALUES(?,?,?)',(g['id'],json.dumps(g,ensure_ascii=False),time.time()))
+
+def hokm_load(gid):
+    hokm_db()
+    with db() as c:r=c.execute('SELECT state FROM hokm_games WHERE id=?',(gid,)).fetchone()
+    return json.loads(r['state']) if r else None
+
+def hokm_session(uid,gid,idx,code=''):
+    hokm_db()
+    with db() as c:c.execute('INSERT OR REPLACE INTO hokm_sessions VALUES(?,?,?,?,?)',(uid,gid,idx,code,time.time()))
+
+def hokm_identity(req):
+    u=validate_init_data(req.init_data);uid=int(u['id'])
+    with db() as c:r=c.execute('SELECT display_name FROM profiles WHERE telegram_id=?',(uid,)).fetchone()
+    return u,uid,(r['display_name'] if r else ((u.get('first_name','')+' '+u.get('last_name','')).strip() or 'بازیکن'))[:24]
+
+def hokm_begin(gid,seats):
+    g=hokm_engine.new_game(gid,seats);hokm_engine.advance_bots(g);hokm_save(g);return g
+
+@app.post('/api/hokm/create')
+def hokm_create(req:HokmCreate):
+    u,uid,name=hokm_identity(req);gid=uuid.uuid4().hex[:12];code=uuid.uuid4().hex[:8].upper();host=f'tg{uid}'
+    if req.mode=='bots':
+        seats=[{'id':host,'name':name,'is_bot':False},{'id':'bot1','name':'ربات ۱','is_bot':True},{'id':'bot2','name':'ربات ۲','is_bot':True},{'id':'bot3','name':'ربات ۳','is_bot':True}]
+        g=hokm_begin(gid,seats);idx=0;waiting=False
+    elif req.mode=='friends':
+        seats=[{'id':host,'name':name,'is_bot':False}]
+        hokm_db()
+        with db() as c:
+            c.execute('INSERT INTO hokm_games VALUES(?,?,?)',(gid,json.dumps({'id':gid,'phase':'waiting','players':seats},ensure_ascii=False),time.time()))
+            c.execute('INSERT INTO hokm_rooms VALUES(?,?,?,?,?)',(code,gid,json.dumps(seats,ensure_ascii=False),uid,time.time()))
+        idx=0;waiting=True;g=None
+    else:raise HTTPException(400,'حالت بازی حکم نامعتبر است.')
+    hokm_session(uid,gid,idx,code if waiting else '')
+    return {'waiting':waiting,'code':code,'game_id':gid,'game':hokm_engine.public(g,idx) if g else None,'you':idx}
+
+@app.post('/api/hokm/join')
+def hokm_join(req:HokmJoin):
+    u,uid,name=hokm_identity(req);hokm_db()
+    with db() as c:r=c.execute('SELECT * FROM hokm_rooms WHERE code=?',(req.code.upper(),)).fetchone()
+    if not r:raise HTTPException(404,'اتاق حکم پیدا نشد.')
+    seats=json.loads(r['seats']);existing=next((i for i,s in enumerate(seats) if s['id']==f'tg{uid}'),None)
+    if existing is None:
+        if len(seats)>=4:raise HTTPException(409,'ظرفیت اتاق تکمیل است.')
+        existing=len(seats);seats.append({'id':f'tg{uid}','name':name,'is_bot':False})
+        with db() as c:c.execute('UPDATE hokm_rooms SET seats=? WHERE code=?',(json.dumps(seats,ensure_ascii=False),req.code.upper()))
+    hokm_session(uid,r['game_id'],existing,req.code.upper())
+    return {'waiting':True,'code':req.code.upper(),'players':seats,'you':existing}
+
+@app.get('/api/hokm/room/{code}')
+def hokm_room(code:str,init_data:str):
+    u=validate_init_data(init_data);uid=int(u['id']);hokm_db()
+    with db() as c:r=c.execute('SELECT * FROM hokm_rooms WHERE code=?',(code.upper(),)).fetchone()
+    if not r:raise HTTPException(404,'اتاق پیدا نشد.')
+    seats=json.loads(r['seats']);g=hokm_load(r['game_id']);return {'players':seats,'ready':len(seats)==4,'is_host':uid==int(r['host_id']),'code':code.upper(),'game_id':r['game_id'],'started':bool(g and g.get('phase')!='waiting')}
+
+@app.post('/api/hokm/start-room/{code}')
+def hokm_start_room(code:str,req:Auth):
+    u=validate_init_data(req.init_data);uid=int(u['id']);hokm_db()
+    with db() as c:r=c.execute('SELECT * FROM hokm_rooms WHERE code=?',(code.upper(),)).fetchone()
+    if not r:raise HTTPException(404,'اتاق پیدا نشد.')
+    if uid!=int(r['host_id']):raise HTTPException(403,'فقط سازنده اتاق می‌تواند بازی را شروع کند.')
+    seats=json.loads(r['seats'])
+    if len(seats)!=4:raise HTTPException(400,'برای شروع، هر چهار بازیکن باید وارد شوند.')
+    g=hokm_begin(r['game_id'],seats)
+    return {'game':hokm_engine.public(g,next(i for i,s in enumerate(seats) if s['id']==f'tg{uid}'))}
+
+@app.post('/api/hokm/resume')
+def hokm_resume(req:Auth):
+    u=validate_init_data(req.init_data);uid=int(u['id']);hokm_db()
+    with db() as c:r=c.execute('SELECT game_id,player_index FROM hokm_sessions WHERE telegram_id=?',(uid,)).fetchone()
+    if not r:raise HTTPException(404,'بازی حکم قبلی برای ادامه پیدا نشد.')
+    g=hokm_load(r['game_id'])
+    if not g or g.get('phase') in ('finished','waiting'):raise HTTPException(410,'بازی قبلی حکم دیگر فعال نیست.')
+    hokm_engine.advance_bots(g);hokm_save(g)
+    return hokm_engine.public(g,int(r['player_index']))
+
+
+@app.get('/api/hokm/{gid}')
+def hokm_state(gid:str,init_data:str):
+    u=validate_init_data(init_data);uid=int(u['id']);hokm_db()
+    with db() as c:r=c.execute('SELECT player_index FROM hokm_sessions WHERE telegram_id=? AND game_id=?',(uid,gid)).fetchone()
+    if not r:raise HTTPException(403,'این بازی متعلق به نشست شما نیست.')
+    g=hokm_load(gid)
+    if not g:raise HTTPException(404,'بازی حکم پیدا نشد.')
+    hokm_engine.advance_bots(g);hokm_save(g)
+    return hokm_engine.public(g,int(r['player_index']))
+
+@app.post('/api/hokm/action')
+def hokm_action(req:HokmAction):
+    u=validate_init_data(req.init_data);uid=int(u['id']);hokm_db()
+    with db() as c:r=c.execute('SELECT player_index FROM hokm_sessions WHERE telegram_id=? AND game_id=?',(uid,req.game_id)).fetchone()
+    if not r:raise HTTPException(403,'این بازی متعلق به نشست شما نیست.')
+    g=hokm_load(req.game_id)
+    if not g:raise HTTPException(404,'بازی حکم پیدا نشد.')
+    p=int(r['player_index'])
+    try:
+        if g['phase']=='trump':
+            if p!=g['turn']:raise ValueError('فقط حاکم می‌تواند خال حکم را انتخاب کند.')
+            if req.trump not in hokm_engine.SUITS:raise ValueError('خال حکم معتبر نیست.')
+            g['trump']=req.trump
+            for _ in range(8):
+                for q in g['deal_order']:g['hands'][q].append(g['deck'].pop())
+            g['phase']='play'
+        elif g['phase']=='play':hokm_engine.play(g,p,req.card)
+        else:raise ValueError('این دست بازی تمام شده است.')
+        hokm_engine.advance_bots(g);hokm_save(g)
+    except ValueError as e:raise HTTPException(400,str(e))
+    return hokm_engine.public(g,p)
