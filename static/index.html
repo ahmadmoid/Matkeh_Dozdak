@@ -4,25 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#1a0d2b">
-  <title>ماتکه دزدک هراتی</title>
+  <title>ماتکه دزدک و حکم (فیسکوت) · CACTUC</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="/static/style.css?v=8">
+  <link rel="stylesheet" href="/static/style.css?v=9">
 </head>
 <body>
   <section id="splashScreen" class="screen splash-screen">
     <div class="splash-glow"></div>
     <div class="splash-brand"><div class="splash-card-fan"><i>♣</i><i>♥</i><i>♠</i><i>♦</i><i>♣</i></div><div class="splash-spade">♠</div><div class="splash-cactus">🌵</div><strong>VIP · CACTUC</strong></div>
-    <h1>ماتکه دزدک</h1><p>بازی سنتی هراتی</p><div class="splash-tagline">بریم برای رقابت دوستانه 💪🏻😇</div>
+    <h1>ماتکه دزدک و حکم (فیسکوت)</h1><p>دو بازی کارتی در CACTUC</p><div class="splash-tagline">بریم برای رقابت دوستانه 💪🏻😇</div>
   </section>
 
   <section id="homeScreen" class="screen home-screen hidden">
     <div class="menu-particles" aria-hidden="true"></div>
-    <header class="menu-brand"><div class="menu-emblem">♠</div><div><b>ماتکه دزدک 🎮</b><small>بازی سنتی هراتی</small></div></header>
+    <header class="menu-brand"><div class="menu-emblem">♠</div><div><b>ماتکه دزدک و حکم (فیسکوت) 🎮</b><small>بازی‌های کارتی CACTUC</small></div></header>
     <div class="menu-owner"><a href="https://t.me/Lanat_ba_to_lanati" target="_blank" rel="noopener">CACTUC · @Lanat_ba_to_lanati</a></div>
     <div class="menu-actions">
-      <button id="menuStart" class="menu-game primary"><span class="menu-icon">♠</span><span><b>بازی با دوستان</b><small>( ماتکه دزدک )</small></span><em>ورود</em></button>
-      <button id="menuPractice" class="menu-game"><span class="menu-icon">♟</span><span><b>تمرین با ربات</b><small>بازی سریع با سه ربات</small></span><em>شروع</em></button>
-      <div id="homeResume" class="home-resume"><button id="homeResumeBtn" class="menu-game resume-game"><span class="menu-icon">↩</span><span><b>ادامه بازی قبلی</b><small>بازگشت مستقیم به همان اتاق بازی</small></span><em>ادامه</em></button></div>
+      <button id="openMatkehMenu" class="menu-game primary"><span class="menu-icon">♠</span><span><b>ماتکه دزدک</b><small>بازی با دوستان، تمرین و ادامه بازی</small></span><em>ورود</em></button>
+      <button id="openHokm" class="menu-game hokm-menu"><span class="menu-icon">♥</span><span><b>حکم (فیسکوت)</b><small>بازی چهارنفره تیمی</small></span><em>ورود</em></button>
       <div class="menu-tools">
         <button id="menuProfile"><span>👤</span><b>پروفایل</b></button>
         <button id="menuSettings"><span>⚙️</span><b>تنظیمات</b></button>
@@ -31,6 +30,14 @@
     </div>
     <footer class="menu-footer">ساخته‌شده با احترام برای دوست‌داران بازی هراتی</footer>
     <div id="homeMessage" class="message"></div>
+  </section>
+
+  <section id="matkehMenuScreen" class="screen utility-screen hidden">
+    <div class="utility-card matkeh-submenu"><button class="utility-back" data-gohome>بازگشت</button><div class="utility-mark">♠</div><h2>ماتکه دزدک</h2><p>یکی از روش‌های بازی را انتخاب کن.</p>
+      <button id="menuStart" class="menu-game primary"><span class="menu-icon">♠</span><span><b>بازی با دوستان</b><small>( ماتکه دزدک )</small></span><em>ورود</em></button>
+      <button id="menuPractice" class="menu-game"><span class="menu-icon">♟</span><span><b>تمرین با ربات</b><small>بازی سریع با سه ربات</small></span><em>شروع</em></button>
+      <div id="homeResume" class="home-resume"><button id="homeResumeBtn" class="menu-game resume-game"><span class="menu-icon">↩</span><span><b>ادامه بازی قبلی</b><small>بازگشت مستقیم به همان اتاق بازی</small></span><em>ادامه</em></button></div>
+    </div>
   </section>
 
   <section id="profileScreen" class="screen utility-screen hidden">
@@ -121,6 +128,6 @@
     <div class="intro-countdown hidden" id="introCountdown">۳</div>
     <small class="intro-brand">CACTUC</small>
   </div>
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>
